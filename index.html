@@ -28,51 +28,97 @@
   }
   /* FOUR futuristic themes (Superdesign families). Each remaps the SAME token names, so every
      component restyles automatically. Default (no attr) = Red Noir. Ambient field lives in #appbg. */
-  :root, :root[data-theme="rednoir"]{           /* === RED NOIR === */
+  /* Each theme has a DARK and a LIGHT variant: data-theme = family, data-mode = dark|light.
+     A theme with no data-mode falls back to its dark variant. Default (no attrs) = Red Noir dark. */
+  /* ===== RED NOIR ===== */
+  :root, :root[data-theme="rednoir"][data-mode="dark"], :root[data-theme="rednoir"]:not([data-mode]){
     --canvas:#000000; --side:rgba(9,9,12,.72); --surface:#0d0d11; --surface-2:#15151a; --surface-3:#1e1e25;
     --border:rgba(255,255,255,.10); --border-soft:rgba(255,255,255,.06);
     --text:#ffffff; --text-soft:#a6a6b0; --text-faint:#6c6c76;
     --brand:#ef233c; --brand-ink:#ff7d8b; --brand-bg:rgba(239,35,60,.13); --brand-2:#ff3b52;
     --signal:#ef233c; --signal-2:#ff5a6b; --signal-ink:#ffb3bc; --signal-bg:rgba(239,35,60,.13);
     --good:#34d399; --good-bg:rgba(52,211,153,.13); --warn:#f5b544; --warn-bg:rgba(245,181,68,.13); --crit:#f87171; --crit-bg:rgba(248,113,113,.15);
-    --shadow:0 30px 90px -46px rgba(239,35,60,.4),0 20px 50px -30px rgba(0,0,0,.85);
-    --shadow-sm:0 1px 2px rgba(0,0,0,.5);
-    --nav-on-bg:var(--brand); --nav-on-fg:#ffffff; --ink-btn:#15151a; --ink-btn-fg:#ffffff; --accent-ink:#ffffff;
+    --shadow:0 30px 90px -46px rgba(239,35,60,.4),0 20px 50px -30px rgba(0,0,0,.85); --shadow-sm:0 1px 2px rgba(0,0,0,.5);
+    --nav-on-bg:var(--brand); --nav-on-fg:#fff; --ink-btn:#15151a; --ink-btn-fg:#fff; --accent-ink:#fff; --on-signal:#fff;
     --corner:14px; --card-blur:0px;
   }
-  :root[data-theme="glass"]{                     /* === CYBER GLASS === */
+  :root[data-theme="rednoir"][data-mode="light"]{
+    --canvas:#f7f4f4; --side:#ffffff; --surface:#ffffff; --surface-2:#faf6f6; --surface-3:#f1eaea;
+    --border:rgba(25,12,14,.1); --border-soft:rgba(25,12,14,.055);
+    --text:#1a1012; --text-soft:#5e4b4e; --text-faint:#978387;
+    --brand:#ef233c; --brand-ink:#c81028; --brand-bg:rgba(239,35,60,.1); --brand-2:#ff3b52;
+    --signal:#ef233c; --signal-2:#ff5a6b; --signal-ink:#c81028; --signal-bg:rgba(239,35,60,.1);
+    --good:#0fa968; --good-bg:rgba(15,169,104,.12); --warn:#c2790a; --warn-bg:rgba(194,121,10,.13); --crit:#d64545; --crit-bg:rgba(214,69,69,.1);
+    --shadow:0 1px 2px rgba(30,10,12,.05),0 22px 50px -30px rgba(120,20,30,.22); --shadow-sm:0 1px 2px rgba(30,10,12,.06);
+    --nav-on-bg:var(--brand); --nav-on-fg:#fff; --ink-btn:#1a1012; --ink-btn-fg:#fff; --accent-ink:#fff; --on-signal:#fff;
+    --corner:14px; --card-blur:0px;
+  }
+  /* ===== CYBER GLASS ===== */
+  :root[data-theme="glass"][data-mode="dark"], :root[data-theme="glass"]:not([data-mode]){
     --canvas:#050a1a; --side:rgba(255,255,255,.05); --surface:rgba(255,255,255,.055); --surface-2:rgba(255,255,255,.085); --surface-3:rgba(255,255,255,.12);
     --border:rgba(255,255,255,.14); --border-soft:rgba(255,255,255,.08);
     --text:#eaf2ff; --text-soft:#a3b6d6; --text-faint:#6b7d9c;
     --brand:#22d3ee; --brand-ink:#8be9f7; --brand-bg:rgba(34,211,238,.15); --brand-2:#7c5cff;
     --signal:#7c5cff; --signal-2:#22d3ee; --signal-ink:#c9bcff; --signal-bg:rgba(124,92,255,.18);
     --good:#34e0b0; --good-bg:rgba(52,224,176,.14); --warn:#ffcb5e; --warn-bg:rgba(255,203,94,.14); --crit:#ff6b81; --crit-bg:rgba(255,107,129,.16);
-    --shadow:0 30px 90px -48px rgba(34,211,238,.45),0 20px 50px -34px rgba(0,0,0,.7);
-    --shadow-sm:0 1px 2px rgba(0,0,0,.35);
-    --nav-on-bg:var(--brand); --nav-on-fg:#04121a; --ink-btn:rgba(255,255,255,.08); --ink-btn-fg:#eaf2ff; --accent-ink:#04121a;
+    --shadow:0 30px 90px -48px rgba(34,211,238,.45),0 20px 50px -34px rgba(0,0,0,.7); --shadow-sm:0 1px 2px rgba(0,0,0,.35);
+    --nav-on-bg:var(--brand); --nav-on-fg:#04121a; --ink-btn:rgba(255,255,255,.08); --ink-btn-fg:#eaf2ff; --accent-ink:#04121a; --on-signal:#fff;
     --corner:16px; --card-blur:16px;
   }
-  :root[data-theme="terminal"]{                  /* === QUANTUM TERMINAL === */
+  :root[data-theme="glass"][data-mode="light"]{
+    --canvas:#e9f0fb; --side:rgba(255,255,255,.62); --surface:rgba(255,255,255,.58); --surface-2:rgba(255,255,255,.72); --surface-3:rgba(255,255,255,.88);
+    --border:rgba(30,64,120,.14); --border-soft:rgba(30,64,120,.08);
+    --text:#0f1e33; --text-soft:#3f5578; --text-faint:#7688a6;
+    --brand:#0891b2; --brand-ink:#0e7490; --brand-bg:rgba(8,145,178,.12); --brand-2:#6d4bff;
+    --signal:#6d4bff; --signal-2:#0891b2; --signal-ink:#5636cc; --signal-bg:rgba(109,75,255,.12);
+    --good:#0d9488; --good-bg:rgba(13,148,136,.12); --warn:#c2790a; --warn-bg:rgba(194,121,10,.13); --crit:#e5484d; --crit-bg:rgba(229,72,77,.1);
+    --shadow:0 1px 2px rgba(30,50,90,.05),0 22px 54px -30px rgba(20,120,180,.28); --shadow-sm:0 1px 2px rgba(30,50,90,.06);
+    --nav-on-bg:var(--brand); --nav-on-fg:#fff; --ink-btn:#0f1e33; --ink-btn-fg:#fff; --accent-ink:#fff; --on-signal:#fff;
+    --corner:16px; --card-blur:14px;
+  }
+  /* ===== QUANTUM TERMINAL (monospace both modes) ===== */
+  :root[data-theme="terminal"][data-mode="dark"], :root[data-theme="terminal"]:not([data-mode]){
     --canvas:#04070a; --side:rgba(6,11,14,.82); --surface:#070d11; --surface-2:#0b141a; --surface-3:#0f1c22;
     --border:rgba(90,255,210,.17); --border-soft:rgba(255,255,255,.06);
     --text:#dcefe8; --text-soft:#87b0a2; --text-faint:#527066;
     --brand:#34f5c5; --brand-ink:#6bffd9; --brand-bg:rgba(52,245,197,.12); --brand-2:#00e5ff;
     --signal:#34f5c5; --signal-2:#00e5ff; --signal-ink:#8affe0; --signal-bg:rgba(52,245,197,.12);
     --good:#34f5c5; --good-bg:rgba(52,245,197,.12); --warn:#ffd166; --warn-bg:rgba(255,209,102,.12); --crit:#ff5470; --crit-bg:rgba(255,84,112,.14);
-    --shadow:0 30px 90px -50px rgba(52,245,197,.35),0 20px 50px -34px rgba(0,0,0,.85);
-    --shadow-sm:0 1px 2px rgba(0,0,0,.6);
+    --shadow:0 30px 90px -50px rgba(52,245,197,.35),0 20px 50px -34px rgba(0,0,0,.85); --shadow-sm:0 1px 2px rgba(0,0,0,.6);
     --nav-on-bg:var(--brand); --nav-on-fg:#002; --ink-btn:#0b141a; --ink-btn-fg:#dcefe8; --accent-ink:#002; --on-signal:#002;
     --corner:6px; --card-blur:0px; --sans:var(--mono); --display:var(--mono); --r:6px; --r-sm:5px;
   }
-  :root[data-theme="gold"]{                      /* === GOLD (light) — the light option === */
+  :root[data-theme="terminal"][data-mode="light"]{
+    --canvas:#eef3f1; --side:#ffffff; --surface:#ffffff; --surface-2:#f4f8f6; --surface-3:#e6efeb;
+    --border:rgba(15,90,70,.16); --border-soft:rgba(15,40,32,.07);
+    --text:#062018; --text-soft:#3c6658; --text-faint:#6f948a;
+    --brand:#0d9e7a; --brand-ink:#0a7d60; --brand-bg:rgba(13,158,122,.12); --brand-2:#0891b2;
+    --signal:#0d9e7a; --signal-2:#0891b2; --signal-ink:#0a7d60; --signal-bg:rgba(13,158,122,.12);
+    --good:#0d9e7a; --good-bg:rgba(13,158,122,.12); --warn:#c2790a; --warn-bg:rgba(194,121,10,.13); --crit:#e5484d; --crit-bg:rgba(229,72,77,.1);
+    --shadow:0 1px 2px rgba(10,40,32,.05),0 22px 50px -30px rgba(13,158,122,.22); --shadow-sm:0 1px 2px rgba(10,40,32,.06);
+    --nav-on-bg:var(--brand); --nav-on-fg:#fff; --ink-btn:#062018; --ink-btn-fg:#fff; --accent-ink:#fff; --on-signal:#fff;
+    --corner:6px; --card-blur:0px; --sans:var(--mono); --display:var(--mono); --r:6px; --r-sm:5px;
+  }
+  /* ===== GOLD ===== */
+  :root[data-theme="gold"][data-mode="dark"], :root[data-theme="gold"]:not([data-mode]){
+    --canvas:#0d0b06; --side:rgba(24,19,9,.72); --surface:#14110a; --surface-2:#1c1810; --surface-3:#262015;
+    --border:rgba(224,184,74,.17); --border-soft:rgba(255,255,255,.05);
+    --text:#f6efdd; --text-soft:#b8ab8c; --text-faint:#7c7256;
+    --brand:#e0b84a; --brand-ink:#ffdd8a; --brand-bg:rgba(224,184,74,.13); --brand-2:#f5c451;
+    --signal:#e0b84a; --signal-2:#f5c451; --signal-ink:#ffe6a8; --signal-bg:rgba(224,184,74,.13);
+    --good:#4be6a8; --good-bg:rgba(75,230,168,.12); --warn:#f5c451; --warn-bg:rgba(245,196,81,.13); --crit:#f87171; --crit-bg:rgba(248,113,113,.14);
+    --shadow:0 30px 90px -46px rgba(224,184,74,.4),0 20px 50px -32px rgba(0,0,0,.8); --shadow-sm:0 1px 2px rgba(0,0,0,.5);
+    --nav-on-bg:var(--brand); --nav-on-fg:#1a1204; --ink-btn:#1c1810; --ink-btn-fg:#f6efdd; --accent-ink:#1a1204; --on-signal:#1a1204;
+    --corner:14px; --card-blur:0px;
+  }
+  :root[data-theme="gold"][data-mode="light"]{
     --canvas:#f4f1e8; --side:#fffdf8; --surface:#fffdf8; --surface-2:#faf6ec; --surface-3:#f2ecdc;
     --border:rgba(150,120,40,.22); --border-soft:rgba(30,24,10,.08);
     --text:#2a2410; --text-soft:#6b6146; --text-faint:#9a8f6f;
     --brand:#c9a227; --brand-ink:#96741a; --brand-bg:rgba(201,162,39,.16); --brand-2:#e0b84a;
     --signal:#c9a227; --signal-2:#e0b84a; --signal-ink:#96741a; --signal-bg:rgba(201,162,39,.16);
     --good:#0fa968; --good-bg:rgba(15,169,104,.12); --warn:#c2790a; --warn-bg:rgba(194,121,10,.14); --crit:#d64545; --crit-bg:rgba(214,69,69,.1);
-    --shadow:0 1px 2px rgba(60,45,10,.05),0 22px 50px -30px rgba(120,90,20,.25);
-    --shadow-sm:0 1px 2px rgba(60,45,10,.06);
+    --shadow:0 1px 2px rgba(60,45,10,.05),0 22px 50px -30px rgba(120,90,20,.25); --shadow-sm:0 1px 2px rgba(60,45,10,.06);
     --nav-on-bg:var(--brand); --nav-on-fg:#2a1e05; --ink-btn:#2a2410; --ink-btn-fg:#fffdf8; --accent-ink:#2a1e05; --on-signal:#2a1e05;
     --corner:14px; --card-blur:0px;
   }
@@ -90,11 +136,16 @@
   /* ---------------- ambient background field (one per theme, crossfaded) ---------------- */
   #appbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
   #appbg .field{position:absolute;inset:0;opacity:0;transition:opacity .6s var(--ease)}
-  .field--rednoir{opacity:1}                 /* default when no data-theme is set */
-  :root[data-theme="glass"] .field--rednoir,:root[data-theme="terminal"] .field--rednoir,:root[data-theme="gold"] .field--rednoir{opacity:0}
-  :root[data-theme="glass"] .field--glass{opacity:1}
-  :root[data-theme="terminal"] .field--terminal{opacity:1}
-  :root[data-theme="gold"] .field--gold{opacity:1}
+  /* DARK mode -> the theme's bespoke dark field; LIGHT mode -> one generic accent-tinted light field.
+     .field--light glows in var(--brand), so it auto-tints to whichever theme is active. */
+  :root:not([data-mode]) .field--rednoir{opacity:1}                                   /* pre-JS default */
+  :root[data-mode="dark"][data-theme="rednoir"] .field--rednoir{opacity:1}
+  :root[data-mode="dark"][data-theme="rednoir"]:not([data-theme]) .field--rednoir{opacity:1}
+  :root[data-mode="dark"][data-theme="glass"] .field--glass{opacity:1}
+  :root[data-mode="dark"][data-theme="terminal"] .field--terminal{opacity:1}
+  :root[data-mode="dark"][data-theme="gold"] .field--gold{opacity:1}
+  :root[data-theme="rednoir"]:not([data-mode]) .field--rednoir,:root[data-theme="glass"]:not([data-mode]) .field--glass,:root[data-theme="terminal"]:not([data-mode]) .field--terminal,:root[data-theme="gold"]:not([data-mode]) .field--gold{opacity:1}
+  :root[data-mode="light"] .field--light{opacity:1}
   @keyframes animStar{from{transform:translateY(0)}to{transform:translateY(-2000px)}}
   @keyframes drift{0%{transform:translate(0,0)}50%{transform:translate(60px,-40px)}100%{transform:translate(0,0)}}
   @keyframes drift2{0%{transform:translate(0,0)}50%{transform:translate(-70px,40px)}100%{transform:translate(0,0)}}
@@ -117,9 +168,14 @@
   .field--terminal .scan{position:absolute;left:0;right:0;height:130px;background:linear-gradient(to bottom,transparent,rgba(52,245,197,.05),transparent);animation:scanmove 7s linear infinite}
   .field--terminal .vig{position:absolute;inset:0;box-shadow:inset 0 0 240px 50px rgba(0,0,0,.75)}
   /* gold (LIGHT): warm off-white gradient + soft gold glow + faint warm grid (no stars) */
-  .field--gold .grad{position:absolute;inset:0;background:linear-gradient(to bottom,#faf6ea,#f4f1e8 55%)}
-  .field--gold .glow{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%);width:760px;height:760px;max-width:120vw;border-radius:50%;filter:blur(98px);background:radial-gradient(circle,rgba(201,162,39,.2),transparent 62%)}
-  .field--gold .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(150,120,40,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(150,120,40,.05) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(circle at center,#000 40%,transparent 84%);mask-image:radial-gradient(circle at center,#000 40%,transparent 84%)}
+  /* gold (DARK): warm near-black + gold glow + faint gold grid */
+  .field--gold .grad{position:absolute;inset:0;background:linear-gradient(to bottom,#161007,#0d0b06 52%)}
+  .field--gold .glow{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);width:820px;height:820px;max-width:120vw;border-radius:50%;filter:blur(92px);background:radial-gradient(circle,rgba(224,184,74,.14),transparent 62%)}
+  .field--gold .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(224,184,74,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(224,184,74,.05) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(circle at center,#000 40%,transparent 82%);mask-image:radial-gradient(circle at center,#000 40%,transparent 82%)}
+  /* generic LIGHT field (used by any theme in light mode) — soft wash + accent glow + faint grid, auto-tinted via var(--brand) */
+  .field--light .grad{position:absolute;inset:0;background:linear-gradient(to bottom,color-mix(in srgb,var(--brand) 5%,#ffffff),transparent 60%)}
+  .field--light .glow{position:absolute;top:-6%;left:50%;transform:translateX(-50%);width:900px;height:560px;max-width:130vw;border-radius:50%;filter:blur(90px);background:radial-gradient(circle,color-mix(in srgb,var(--brand) 16%,transparent),transparent 62%)}
+  .field--light .grid{position:absolute;inset:0;background-image:linear-gradient(color-mix(in srgb,var(--text) 4%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--text) 4%,transparent) 1px,transparent 1px);background-size:46px 46px;-webkit-mask-image:radial-gradient(circle at center,#000 35%,transparent 82%);mask-image:radial-gradient(circle at center,#000 35%,transparent 82%)}
   @media (prefers-reduced-motion:reduce){#appbg *{animation:none!important}}
   /* per-theme signature flourishes — driven by the --card-blur token (0 on Red Noir / Terminal,
      so these are no-ops there; frosted glass on Cyber Glass / Solar Synth where surfaces are translucent) */
@@ -1213,6 +1269,7 @@
   <div class="field field--glass"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div></div>
   <div class="field field--terminal"><div class="grid"></div><div class="scan"></div><div class="vig"></div></div>
   <div class="field field--gold"><div class="grad"></div><div class="glow"></div><div class="grid"></div></div>
+  <div class="field field--light"><div class="grad"></div><div class="glow"></div><div class="grid"></div></div>
 </div>
 <div id="splash"><div class="sp"><div class="mk">BIB</div><div class="spn">BI Blueprint<small>dbt workflow generator</small></div><div class="spbar"><i></i></div></div></div>
 <div id="toast"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span id="toastMsg"></span></div>
@@ -1228,6 +1285,7 @@
       <div class="theme-pick-head"><span class="tph-lbl">Theme</span><span class="tph-name" id="themeName"></span></div>
       <div class="theme-pick" id="themePick"></div>
     </div>
+    <button class="themebtn" id="modeBtn" onclick="toggleMode()"></button>
     <button class="themebtn" id="collapseBtn" title="Collapse sidebar"></button>
     <div class="ver-chip"><span class="vt">BI Blueprint</span><span class="vv" id="verChip"></span></div>
     <div class="side-note">Generates dbt files only. Never runs dbt, connects to a warehouse, or touches git.</div>
@@ -1580,9 +1638,11 @@ async function boot(){
   setTimeout(()=>{const s=document.getElementById('splash');if(!s)return;s.classList.add('gone');
     setTimeout(()=>{s.style.display='none';},650);},950);
   const st=loadSettings();
-  // theme: apply the saved theme (old 'light'/'dark' migrate to the default) or a ?theme= override
-  const _qt=new URLSearchParams(location.search).get('theme');
-  applyTheme(THEME_IDS.includes(_qt)?_qt:(st.theme||'rednoir'),false);
+  // theme (family) + mode (dark/light). ?theme= / ?mode= override; old 'light'/'dark'/'gold' migrate.
+  const _qs=new URLSearchParams(location.search), _qt=_qs.get('theme'), _qm=_qs.get('mode');
+  applyTheme(THEME_IDS.includes(_qt)?_qt:(THEME_IDS.includes(st.theme)?st.theme:'rednoir'),false);
+  const savedMode=(_qm==='light'||_qm==='dark')?_qm:(st.mode || ((st.theme==='gold'||st.theme==='light')?'light':'dark'));
+  applyMode(savedMode,false);
   if(st.collapsed) document.body.classList.add('nav-collapsed');
   // app lock: if a passcode is set (or this build asked to be locked), gate the UI behind it.
   // The rest of boot still runs behind the opaque overlay, so the app is ready the moment you unlock.
@@ -1647,30 +1707,46 @@ const THEMES_LIST=[
 ];
 const THEME_IDS=THEMES_LIST.map(t=>t[0]);
 const THEME_NAME=Object.fromEntries(THEMES_LIST.map(t=>[t[0],t[1]]));
-// which themes are light vs dark — used to theme embedded reports (Gold is the light one)
-const THEME_MODE={rednoir:'dark',glass:'dark',terminal:'dark',gold:'light'};
-function reportTheme(){return THEME_MODE[curTheme()]||'dark';}
+// each theme has a dark + light variant (data-mode). reportTheme() = the current mode (reports follow it).
 function curTheme(){const t=document.documentElement.dataset.theme;return THEME_IDS.includes(t)?t:'rednoir';}
+function curMode(){return document.documentElement.dataset.mode==='light'?'light':'dark';}
+function reportTheme(){return curMode();}
+function _themingPulse(){const r=document.documentElement;r.classList.add('theming');clearTimeout(_themingPulse._tt);_themingPulse._tt=setTimeout(()=>r.classList.remove('theming'),700);}
 function applyTheme(t,save){
   if(!THEME_IDS.includes(t)) t='rednoir';
-  const r=document.documentElement;
-  r.classList.add('theming'); r.dataset.theme=t;
-  clearTimeout(applyTheme._tt); applyTheme._tt=setTimeout(()=>r.classList.remove('theming'),700);
+  _themingPulse(); document.documentElement.dataset.theme=t;
   renderTheme();
   if(save!==false) saveSettings({theme:t});
   if(typeof syncReportTheme==='function') syncReportTheme();
   if(state.view==='settings') renderSettingsView();
 }
+function applyMode(m,save){
+  m=(m==='light')?'light':'dark';
+  _themingPulse(); document.documentElement.dataset.mode=m;
+  renderTheme();
+  if(save!==false) saveSettings({mode:m});
+  if(typeof syncReportTheme==='function') syncReportTheme();
+  if(state.view==='settings') renderSettingsView();
+}
+function toggleMode(){ applyMode(curMode()==='light'?'dark':'light'); }
 function renderTheme(){
-  const box=$('#themePick'); if(!box) return; const cur=curTheme(); box.innerHTML='';
-  THEMES_LIST.forEach(([id,label,a,b])=>{
-    const sw=el('button','theme-sw'+(id===cur?' on':''));
-    sw.title=label; sw.setAttribute('aria-label',label+' theme');
-    sw.style.background='linear-gradient(135deg,'+a+' 0%,'+b+' 100%)';
-    sw.onclick=()=>applyTheme(id);
-    box.appendChild(sw);
-  });
-  const lbl=$('#themeName'); if(lbl) lbl.textContent=THEME_NAME[cur];
+  const box=$('#themePick');
+  if(box){ const cur=curTheme(); box.innerHTML='';
+    THEMES_LIST.forEach(([id,label,a,b])=>{
+      const sw=el('button','theme-sw'+(id===cur?' on':''));
+      sw.title=label; sw.setAttribute('aria-label',label+' theme');
+      sw.style.background='linear-gradient(135deg,'+a+' 0%,'+b+' 100%)';
+      sw.onclick=()=>applyTheme(id);
+      box.appendChild(sw);
+    });
+    const lbl=$('#themeName'); if(lbl) lbl.textContent=THEME_NAME[cur];
+  }
+  // dark/light toggle button (sidebar)
+  const mb=$('#modeBtn');
+  if(mb){ const light=curMode()==='light';
+    mb.innerHTML=svg(light?'moon':'sun','ico sm')+`<span>${light?'Dark':'Light'}</span>`;
+    mb.title=(light?'Switch to dark':'Switch to light')+' mode';
+  }
 }
 function renderCollapse(){
   const col=document.body.classList.contains('nav-collapsed');
@@ -2090,7 +2166,7 @@ function renderSettingsView(){
   // appearance — futuristic theme (mirrors the sidebar picker)
   const ap=el('div','card');
   ap.appendChild(el('h2',null,svg('sun')+'Appearance'));
-  ap.appendChild(el('p','desc','Pick a theme. Also switchable any time from the sidebar footer.'));
+  ap.appendChild(el('p','desc','Pick a theme and a light/dark mode — every theme has both. Also switchable any time from the sidebar footer.'));
   const seg=el('div','seg');seg.style.flexWrap='wrap';
   THEMES_LIST.forEach(([t,label,a,b2])=>{
     const b=el('button',curTheme()===t?'on':'');
@@ -2098,7 +2174,14 @@ function renderSettingsView(){
     b.onclick=()=>applyTheme(t);
     seg.appendChild(b);
   });
-  ap.appendChild(seg);panel.appendChild(ap);
+  ap.appendChild(seg);
+  const modeSeg=el('div','seg');modeSeg.style.marginTop='10px';
+  [['dark','Dark','moon'],['light','Light','sun']].forEach(([m,label,ic])=>{
+    const b=el('button',curMode()===m?'on':'',svg(ic,'ico sm')+label);
+    b.onclick=()=>applyMode(m);
+    modeSeg.appendChild(b);
+  });
+  ap.appendChild(modeSeg);panel.appendChild(ap);
 
   // new-project defaults
   const df=el('div','card');
