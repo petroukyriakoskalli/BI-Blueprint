@@ -61,20 +61,20 @@
     --good:#34f5c5; --good-bg:rgba(52,245,197,.12); --warn:#ffd166; --warn-bg:rgba(255,209,102,.12); --crit:#ff5470; --crit-bg:rgba(255,84,112,.14);
     --shadow:0 30px 90px -50px rgba(52,245,197,.35),0 20px 50px -34px rgba(0,0,0,.85);
     --shadow-sm:0 1px 2px rgba(0,0,0,.6);
-    --nav-on-bg:var(--brand); --nav-on-fg:#002; --ink-btn:#0b141a; --ink-btn-fg:#dcefe8; --accent-ink:#002;
+    --nav-on-bg:var(--brand); --nav-on-fg:#002; --ink-btn:#0b141a; --ink-btn-fg:#dcefe8; --accent-ink:#002; --on-signal:#002;
     --corner:6px; --card-blur:0px; --sans:var(--mono); --display:var(--mono); --r:6px; --r-sm:5px;
   }
-  :root[data-theme="synth"]{                     /* === SOLAR SYNTH === */
-    --canvas:#0a0612; --side:rgba(255,255,255,.045); --surface:rgba(255,255,255,.04); --surface-2:rgba(255,255,255,.07); --surface-3:rgba(255,255,255,.1);
-    --border:rgba(255,255,255,.11); --border-soft:rgba(255,255,255,.06);
-    --text:#ffffff; --text-soft:#cbb3d8; --text-faint:#8a6f9e;
-    --brand:#ff2d7e; --brand-ink:#ff8fb8; --brand-bg:rgba(255,45,126,.14); --brand-2:#ffb347;
-    --signal:#ffb347; --signal-2:#ff2d7e; --signal-ink:#ffd6a0; --signal-bg:rgba(255,179,71,.15);
-    --good:#4be6a8; --good-bg:rgba(75,230,168,.13); --warn:#ffb347; --warn-bg:rgba(255,179,71,.14); --crit:#ff5d8f; --crit-bg:rgba(255,93,143,.15);
-    --shadow:0 30px 90px -46px rgba(255,45,126,.42),0 20px 50px -32px rgba(0,0,0,.7);
-    --shadow-sm:0 1px 2px rgba(0,0,0,.4);
-    --nav-on-bg:var(--brand); --nav-on-fg:#1a0410; --ink-btn:rgba(255,255,255,.07); --ink-btn-fg:#ffffff; --accent-ink:#1a0410;
-    --corner:16px; --card-blur:6px;
+  :root[data-theme="gold"]{                      /* === GOLD (light) — the light option === */
+    --canvas:#f4f1e8; --side:#fffdf8; --surface:#fffdf8; --surface-2:#faf6ec; --surface-3:#f2ecdc;
+    --border:rgba(150,120,40,.22); --border-soft:rgba(30,24,10,.08);
+    --text:#2a2410; --text-soft:#6b6146; --text-faint:#9a8f6f;
+    --brand:#c9a227; --brand-ink:#96741a; --brand-bg:rgba(201,162,39,.16); --brand-2:#e0b84a;
+    --signal:#c9a227; --signal-2:#e0b84a; --signal-ink:#96741a; --signal-bg:rgba(201,162,39,.16);
+    --good:#0fa968; --good-bg:rgba(15,169,104,.12); --warn:#c2790a; --warn-bg:rgba(194,121,10,.14); --crit:#d64545; --crit-bg:rgba(214,69,69,.1);
+    --shadow:0 1px 2px rgba(60,45,10,.05),0 22px 50px -30px rgba(120,90,20,.25);
+    --shadow-sm:0 1px 2px rgba(60,45,10,.06);
+    --nav-on-bg:var(--brand); --nav-on-fg:#2a1e05; --ink-btn:#2a2410; --ink-btn-fg:#fffdf8; --accent-ink:#2a1e05; --on-signal:#2a1e05;
+    --corner:14px; --card-blur:0px;
   }
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -91,10 +91,10 @@
   #appbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
   #appbg .field{position:absolute;inset:0;opacity:0;transition:opacity .6s var(--ease)}
   .field--rednoir{opacity:1}                 /* default when no data-theme is set */
-  :root[data-theme="glass"] .field--rednoir,:root[data-theme="terminal"] .field--rednoir,:root[data-theme="synth"] .field--rednoir{opacity:0}
+  :root[data-theme="glass"] .field--rednoir,:root[data-theme="terminal"] .field--rednoir,:root[data-theme="gold"] .field--rednoir{opacity:0}
   :root[data-theme="glass"] .field--glass{opacity:1}
   :root[data-theme="terminal"] .field--terminal{opacity:1}
-  :root[data-theme="synth"] .field--synth{opacity:1}
+  :root[data-theme="gold"] .field--gold{opacity:1}
   @keyframes animStar{from{transform:translateY(0)}to{transform:translateY(-2000px)}}
   @keyframes drift{0%{transform:translate(0,0)}50%{transform:translate(60px,-40px)}100%{transform:translate(0,0)}}
   @keyframes drift2{0%{transform:translate(0,0)}50%{transform:translate(-70px,40px)}100%{transform:translate(0,0)}}
@@ -116,11 +116,10 @@
   .field--terminal .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(52,245,197,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(52,245,197,.06) 1px,transparent 1px);background-size:30px 30px;-webkit-mask-image:linear-gradient(to bottom,#000,transparent 92%);mask-image:linear-gradient(to bottom,#000,transparent 92%)}
   .field--terminal .scan{position:absolute;left:0;right:0;height:130px;background:linear-gradient(to bottom,transparent,rgba(52,245,197,.05),transparent);animation:scanmove 7s linear infinite}
   .field--terminal .vig{position:absolute;inset:0;box-shadow:inset 0 0 240px 50px rgba(0,0,0,.75)}
-  /* solar synth: plum base + magenta/amber horizon sun + perspective grid + stars */
-  .field--synth{background:linear-gradient(to bottom,#1e0a2e,#0a0612 48%)}
-  .field--synth .sun{position:absolute;top:20%;left:50%;transform:translateX(-50%);width:440px;height:440px;border-radius:50%;filter:blur(8px);background:radial-gradient(circle,#ffb347 0%,#ff2d7e 46%,transparent 68%);opacity:.42}
-  .field--synth .stars{position:absolute;top:0;left:0;width:1px;height:1px;box-shadow:234px 124px #fff,654px 145px #fff,876px 60px #fff,1200px 200px #fff,400px 90px #fff,1800px 160px #fff,300px 240px #fff,1520px 80px #fff;opacity:.6}
-  .field--synth .horizon{position:absolute;left:0;right:0;bottom:0;height:42%;background-image:linear-gradient(rgba(255,45,126,.45) 2px,transparent 2px),linear-gradient(90deg,rgba(255,45,126,.3) 2px,transparent 2px);background-size:100% 34px,60px 100%;transform:perspective(340px) rotateX(66deg);transform-origin:bottom;-webkit-mask-image:linear-gradient(to top,#000,transparent);mask-image:linear-gradient(to top,#000,transparent)}
+  /* gold (LIGHT): warm off-white gradient + soft gold glow + faint warm grid (no stars) */
+  .field--gold .grad{position:absolute;inset:0;background:linear-gradient(to bottom,#faf6ea,#f4f1e8 55%)}
+  .field--gold .glow{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%);width:760px;height:760px;max-width:120vw;border-radius:50%;filter:blur(98px);background:radial-gradient(circle,rgba(201,162,39,.2),transparent 62%)}
+  .field--gold .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(150,120,40,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(150,120,40,.05) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(circle at center,#000 40%,transparent 84%);mask-image:radial-gradient(circle at center,#000 40%,transparent 84%)}
   @media (prefers-reduced-motion:reduce){#appbg *{animation:none!important}}
   /* per-theme signature flourishes — driven by the --card-blur token (0 on Red Noir / Terminal,
      so these are no-ops there; frosted glass on Cyber Glass / Solar Synth where surfaces are translucent) */
@@ -138,13 +137,16 @@
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
     mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
     animation:rimspin 3.2s linear infinite}
-  .card,.dcard,.home-tile,.dtbl-wrap{position:relative}
-  .card::before,.dcard::before,.home-tile::before,.dtbl-wrap::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;opacity:0;transition:opacity .3s var(--ease);z-index:2;
+  .card,.dcard,.home-tile,.dtbl-wrap,.subnav{position:relative}
+  .card::before,.dcard::before,.home-tile::before,.dtbl-wrap::before,.subnav::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;opacity:0;transition:opacity .3s var(--ease);z-index:2;
     background:conic-gradient(from var(--ra),transparent 0 6%,var(--brand) 15%,var(--brand-2) 26%,transparent 42% 100%);
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
     mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
-  .card:hover::before,.dcard:hover::before,.home-tile:hover::before,.dtbl-wrap:hover::before{opacity:1;animation:rimspin 2.6s linear infinite}
-  @media (prefers-reduced-motion:reduce){.btn.primary::before,.card::before,.dcard::before,.home-tile::before,.dtbl-wrap::before{animation:none}}
+  .card:hover::before,.dcard:hover::before,.home-tile:hover::before,.dtbl-wrap:hover::before,.subnav:hover::before{opacity:1;animation:rimspin 2.6s linear infinite}
+  /* extend the accent glow: company-card chips + the active sub-tab */
+  .co-wh,.cochip{box-shadow:0 2px 12px -8px color-mix(in srgb,var(--brand) 55%,transparent)}
+  .subnav-item.on{box-shadow:0 4px 16px -9px var(--brand),var(--shadow-sm)}
+  @media (prefers-reduced-motion:reduce){.btn.primary::before,.card::before,.dcard::before,.home-tile::before,.dtbl-wrap::before,.subnav::before{animation:none}}
   svg{display:block}
   .ico{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .ico.sm{width:15px;height:15px}
@@ -315,10 +317,17 @@
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
     mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
   .marquee .track{display:flex;gap:9px;width:max-content;animation:bibscroll 40s linear infinite}
-  .marquee:hover .track{animation-play-state:paused}
+  /* keeps scrolling on hover (no pause) + a rotating rim light around the bar */
+  .marquee{isolation:isolate}
+  .marquee::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:3;
+    background:conic-gradient(from var(--ra),transparent 0 8%,var(--brand) 16%,var(--brand-2) 27%,transparent 42% 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+    animation:rimspin 4.5s linear infinite}
   @keyframes bibscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
   .conn-chip{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11.5px;font-weight:600;
-    padding:5px 12px 5px 6px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border-soft);color:var(--text-soft);white-space:nowrap}
+    padding:5px 12px 5px 6px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border-soft);color:var(--text-soft);white-space:nowrap;
+    box-shadow:0 2px 14px -8px color-mix(in srgb,var(--brand) 60%,transparent)}
   .conn-chip .cm{width:18px;height:18px;border-radius:5px;flex:none;display:grid;place-items:center;
     font-family:var(--mono);font-size:7.5px;font-weight:800;color:#fff;letter-spacing:-.02em;overflow:hidden}
   .conn-chip .cm.cm-logo{background:#fff;border:1px solid var(--border-soft);padding:2px}
@@ -382,7 +391,7 @@
   .btn:hover{border-color:color-mix(in srgb,var(--brand) 40%,var(--border));transform:translateY(-1px)}
   .btn:active{transform:translateY(0)}
   /* the ONE orange call-to-action — the single most important action per screen */
-  .btn.primary{background:var(--signal);color:#fff;border-color:var(--signal);box-shadow:0 6px 18px -7px color-mix(in srgb,var(--signal) 75%,transparent)}
+  .btn.primary{background:var(--signal);color:var(--on-signal,#fff);border-color:var(--signal);box-shadow:0 6px 18px -7px color-mix(in srgb,var(--signal) 75%,transparent)}
   .btn.primary:hover{background:color-mix(in srgb,var(--signal) 90%,#000);filter:brightness(1.03)}
   /* black (ink) secondary button */
   .btn.dark{background:var(--ink-btn);color:var(--ink-btn-fg);border-color:var(--ink-btn)}
@@ -1203,7 +1212,7 @@
   <div class="field field--rednoir"><div class="grad"></div><div class="glow"></div><div class="grid"></div><div class="stars"></div></div>
   <div class="field field--glass"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div></div>
   <div class="field field--terminal"><div class="grid"></div><div class="scan"></div><div class="vig"></div></div>
-  <div class="field field--synth"><div class="stars"></div><div class="sun"></div><div class="horizon"></div></div>
+  <div class="field field--gold"><div class="grad"></div><div class="glow"></div><div class="grid"></div></div>
 </div>
 <div id="splash"><div class="sp"><div class="mk">BIB</div><div class="spn">BI Blueprint<small>dbt workflow generator</small></div><div class="spbar"><i></i></div></div></div>
 <div id="toast"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span id="toastMsg"></span></div>
@@ -1634,10 +1643,13 @@ const THEMES_LIST=[
   ['rednoir','Red Noir','#ef233c','#ff3b52'],
   ['glass','Cyber Glass','#22d3ee','#7c5cff'],
   ['terminal','Quantum Terminal','#34f5c5','#00e5ff'],
-  ['synth','Solar Synth','#ff2d7e','#ffb347'],
+  ['gold','Gold','#e0b84a','#c9a227'],
 ];
 const THEME_IDS=THEMES_LIST.map(t=>t[0]);
 const THEME_NAME=Object.fromEntries(THEMES_LIST.map(t=>[t[0],t[1]]));
+// which themes are light vs dark — used to theme embedded reports (Gold is the light one)
+const THEME_MODE={rednoir:'dark',glass:'dark',terminal:'dark',gold:'light'};
+function reportTheme(){return THEME_MODE[curTheme()]||'dark';}
 function curTheme(){const t=document.documentElement.dataset.theme;return THEME_IDS.includes(t)?t:'rednoir';}
 function applyTheme(t,save){
   if(!THEME_IDS.includes(t)) t='rednoir';
@@ -2005,7 +2017,7 @@ async function renderCompanyProfile(slug){
     const grid=el('div','rep-grid');
     const prev=el('div','prof-rpt-prev');                 // the inline preview target
     const rmeta=Object.fromEntries((await loadReports()).map(r=>[r.id,r]));
-    const curTheme=()=>'dark';   /* futuristic themes are all dark → report previews use dark */
+    const curTheme=()=>reportTheme();   /* dark themes → dark report; Gold → light */
     const cards={};
     function showPreview(id){
       Object.values(cards).forEach(c=>c.classList.remove('on'));
@@ -3639,12 +3651,12 @@ function openReport(id){ setView('reports',{report:id}); }   // reflects #report
 function closeReport(){ setView('reports',{report:null}); }
 /* keep any open embedded report in the app's current theme (light/dark) */
 function syncReportTheme(){
-  const th='dark';   /* all four futuristic themes are dark, so embedded reports render dark */
+  const th=reportTheme();   /* dark themes -> dark reports; Gold -> light */
   document.querySelectorAll('iframe.rptframe').forEach(f=>{try{f.contentWindow.postMessage({type:'bib-theme',theme:th},'*');}catch(e){}});
 }
 /* the embedded viewer: a toolbar (Back · title · open-in-new-tab) over a same-origin iframe */
 function reportViewer(r){
-  const th='dark';   /* all four futuristic themes are dark, so embedded reports render dark */
+  const th=reportTheme();   /* dark themes -> dark reports; Gold -> light */
   const wrap=el('div','rpt-viewer');
   const bar=el('div','rpt-bar');
   const back=el('button','btn sm','<svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back to reports');
@@ -3673,7 +3685,7 @@ async function renderReportsView(focus){
   modeHead.appendChild(mseg);panel.appendChild(modeHead);
   if(_rptMode==='split'){
     if(!_rptSplitId||!reports.find(r=>r.id===_rptSplitId))_rptSplitId=(reports[0]||{}).id;
-    const th='dark';   /* all four futuristic themes are dark, so embedded reports render dark */
+    const th=reportTheme();   /* dark themes -> dark reports; Gold -> light */
     const wrap=el('div','tk-wrap');
     const listB=el('div','tk-list');
     reports.forEach(r=>{const it=el('div','tk-item'+(r.id===_rptSplitId?' on':''));
