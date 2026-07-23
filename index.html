@@ -138,13 +138,13 @@
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
     mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
     animation:rimspin 3.2s linear infinite}
-  .card,.dcard,.home-tile{position:relative}
-  .card::before,.dcard::before,.home-tile::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;opacity:0;transition:opacity .3s var(--ease);
+  .card,.dcard,.home-tile,.dtbl-wrap{position:relative}
+  .card::before,.dcard::before,.home-tile::before,.dtbl-wrap::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;opacity:0;transition:opacity .3s var(--ease);z-index:2;
     background:conic-gradient(from var(--ra),transparent 0 6%,var(--brand) 15%,var(--brand-2) 26%,transparent 42% 100%);
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
     mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
-  .card:hover::before,.dcard:hover::before,.home-tile:hover::before{opacity:1;animation:rimspin 2.6s linear infinite}
-  @media (prefers-reduced-motion:reduce){.btn.primary::before,.card::before,.dcard::before,.home-tile::before{animation:none}}
+  .card:hover::before,.dcard:hover::before,.home-tile:hover::before,.dtbl-wrap:hover::before{opacity:1;animation:rimspin 2.6s linear infinite}
+  @media (prefers-reduced-motion:reduce){.btn.primary::before,.card::before,.dcard::before,.home-tile::before,.dtbl-wrap::before{animation:none}}
   svg{display:block}
   .ico{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .ico.sm{width:15px;height:15px}
