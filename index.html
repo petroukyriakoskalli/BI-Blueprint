@@ -127,6 +127,24 @@
   aside,.card,.dcard{backdrop-filter:blur(var(--card-blur,0px));-webkit-backdrop-filter:blur(var(--card-blur,0px))}
   .btn.primary{box-shadow:0 10px 34px -14px var(--brand)}
   .navitem.on{box-shadow:0 8px 24px -12px var(--brand)}
+  /* ---- rotating "shiny" rim light (Superdesign): a conic-gradient sweeps around the border.
+     Drawn on a ::before masked to just the border ring, so it works over any surface (incl. glass).
+     Continuous on the primary CTA; on hover for cards/tiles. ---- */
+  @property --ra{syntax:"<angle>";inherits:false;initial-value:0deg}
+  @keyframes rimspin{to{--ra:360deg}}
+  .btn.primary{position:relative;isolation:isolate}
+  .btn.primary::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.6px;pointer-events:none;
+    background:conic-gradient(from var(--ra),transparent 0 8%,rgba(255,255,255,.95) 15%,rgba(255,255,255,.35) 24%,transparent 40% 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+    animation:rimspin 3.2s linear infinite}
+  .card,.dcard,.home-tile{position:relative}
+  .card::before,.dcard::before,.home-tile::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;opacity:0;transition:opacity .3s var(--ease);
+    background:conic-gradient(from var(--ra),transparent 0 6%,var(--brand) 15%,var(--brand-2) 26%,transparent 42% 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+  .card:hover::before,.dcard:hover::before,.home-tile:hover::before{opacity:1;animation:rimspin 2.6s linear infinite}
+  @media (prefers-reduced-motion:reduce){.btn.primary::before,.card::before,.dcard::before,.home-tile::before{animation:none}}
   svg{display:block}
   .ico{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .ico.sm{width:15px;height:15px}
@@ -2132,10 +2150,12 @@ function renderSettingsView(){
   dc.appendChild(el('p','desc','Everything the app connects to, entered here and saved locally next to the app. A saved password/secret is never shown again (leave it blank to keep it).'));
   const cfield=(label,id,type)=>{const d=el('div','field');d.appendChild(el('label',null,label));const i=el('input');i.type=type||'text';i.id=id;d.appendChild(i);return d;};
   const CONN_TABS=[['repo','Repository','branch'],['redshift','Redshift','gauge'],['powerbi','Power BI','chart'],['sharepoint','SharePoint','form'],['ntfy','Notifications','bell']];
-  const viewSeg=el('div','seg');viewSeg.style.margin='0 0 12px';
+  // NB: .seg is display:inline-flex, so these two controls must be forced block-level (own line,
+  // content width) or they glue together side-by-side. viewSeg (view toggle) sits above ctabRow (tabs).
+  const viewSeg=el('div','seg');viewSeg.style.cssText='margin:0 0 12px;display:flex;width:fit-content';
   [['tabs','Sub-tabs'],['cards','Status cards']].forEach(([v,l])=>{const b=el('button',_setConnView===v?'on':'',l);b.dataset.v=v;b.onclick=()=>showConnView(v);viewSeg.appendChild(b);});
   dc.appendChild(viewSeg);
-  const ctabRow=el('div','seg');ctabRow.style.margin='2px 0 16px';ctabRow.style.flexWrap='wrap';
+  const ctabRow=el('div','seg');ctabRow.style.cssText='margin:2px 0 16px;display:flex;width:fit-content;max-width:100%;flex-wrap:wrap';
   const panes={};
   const showConn=(k)=>{_setConnTab=k;Object.keys(panes).forEach(x=>panes[x].style.display=x===k?'':'none');[...ctabRow.children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));};
   CONN_TABS.forEach(([k,label,ic])=>{const b=el('button',null,svg(ic,'ico sm')+label);b.dataset.k=k;b.onclick=()=>showConn(k);ctabRow.appendChild(b);});
