@@ -272,6 +272,8 @@
   .lock-eye:hover{color:var(--text);background:var(--surface-2)}
   .lock-err{font-size:12.5px;color:var(--crit);min-height:15px;font-weight:500}
   .lock .btn{width:100%;justify-content:center}
+  .lock-forgot{background:none;border:0;color:var(--text-soft);font-size:12px;text-decoration:underline;cursor:pointer;margin-top:2px;font-family:inherit}
+  .lock-forgot:hover{color:var(--text)}
   .logo .name{font-weight:700;font-size:15.5px;letter-spacing:-.02em;line-height:1.1}
   .logo .name span{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--text-faint);font-weight:500;text-transform:uppercase;margin-top:2px}
   nav{display:flex;flex-direction:column;gap:3px}
@@ -841,6 +843,9 @@
   .modal-h .ico{color:var(--crit)}
   .modal-b{padding:9px 18px 4px;color:var(--text-soft);font-size:13.5px;line-height:1.5}
   .modal-f{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px 16px}
+  .ov-grid{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:8px 0 2px;font-size:12.5px;padding:10px 12px;background:var(--surface-3,var(--surface));border:1px solid var(--border-soft);border-radius:var(--r-sm)}
+  .ov-grid .ov-k{color:var(--text-soft);font-family:var(--mono)}
+  .ov-grid .ov-v{color:var(--text);font-weight:600;text-align:right}
   .btn.danger-solid{background:var(--crit);border-color:transparent;color:#fff}
   .btn.danger-solid:hover{filter:brightness(1.08);color:#fff}
   /* DAG builder task rows */
@@ -1333,11 +1338,16 @@
       var cs=LS.get('companies',SEED_COMPANIES);
       if(path==='/api/companies'&&m==='GET') return J(companySummaries());
       if(path==='/api/companies'&&m==='POST'){ var nm=(body.name||'').trim(); if(!nm) return J({error:'Name required.'},400);
-        var slug=nm.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); cs[slug]={name:nm,config:body.config||{},updated:now()}; LS.set('companies',cs); return J({ok:true,slug:slug}); }
+        var slug=nm.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); cs[slug]={name:nm,config:body.config||{},updated:now()};
+        var ps=body.prev_slug; if(ps){ var psl=(''+ps).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); if(psl&&psl!==slug&&cs[psl])delete cs[psl]; }  /* rename: drop the old slug */
+        LS.set('companies',cs); return J({ok:true,slug:slug}); }
       var cslug=seg[2];
       if(m==='GET'){ return cs[cslug]?J(cs[cslug]):J({error:'not found'},404); }
       if(m==='DELETE'){ delete cs[cslug]; LS.set('companies',cs); return J({ok:true}); }
     }
+    /* back up / restore ALL data — runs in the desktop app (this offline build's data lives in the browser) */
+    if(path==='/api/backup') return J({error:'Backing up all data runs in the desktop app.'},400);
+    if(path==='/api/restore') return J({error:'Restoring from a backup runs in the desktop app.'},400);
 
     /* PBI builder */
     if(path==='/api/pbi/tables') return J({tables:martsFromPreview()});
@@ -1593,7 +1603,12 @@ function hydrate(cfg){
     source:{mode:'dms',source_table:c.source_table,custom_query:''},watermark:c.watermark?{...c.watermark}:null,year_partitioned:c.year_partitioned};});
   Object.entries(cfg.sel||{}).forEach(([k,v])=>{if(state.sel[k])state.sel[k]=Object.assign(state.sel[k],v);});
   state.expanded={}; state.step=0;
+  _markSaved();   // freshly loaded == not dirty
 }
+/* unsaved-changes guard (F7): baseline the config after load/save; warn on real page unload if it changed */
+function _markSaved(){ try{ state._savedSnap=JSON.stringify(snapshot()); }catch(e){ state._savedSnap=null; } }
+function _isDirty(){ try{ return !!state._savedSnap && JSON.stringify(snapshot())!==state._savedSnap; }catch(e){ return false; } }
+addEventListener('beforeunload',e=>{ if(_isDirty()){ e.preventDefault(); e.returnValue=''; } });
 /* browser-local preferences (theme, sidebar collapse, new-project defaults) */
 const VERSION='v1.0';
 const LS_KEY='bib_settings';
@@ -1605,6 +1620,7 @@ function resetState(){
   if(s.defaultWarehouse) state.warehouse.type=s.defaultWarehouse;
   if(s.defaultCurrencies&&s.defaultCurrencies.length) state.reporting_currencies=s.defaultCurrencies.slice();
   state.servers=[mkServer('mt5','mt5','mt5')];state.companyName=null;
+  _markSaved();   // a fresh, untouched project is not "dirty" (re-baseline after the post-hydrate tweaks)
 }
 let CATALOG=[], DICT=[];
 
@@ -1702,8 +1718,22 @@ function _lockRender(){
     bio.onclick=()=>bioUnlock().then(ok=>{if(ok){const cb=_lockDone;_lockDone=null;_lockHide();if(cb)cb();}else err.textContent='Fingerprint not recognized — use your passcode.';});
     card.appendChild(bio);
   }
+  if(_lockMode==='enter'){   // F5: a forgotten passcode must not be a dead end
+    const fg=el('button','lock-forgot','Forgot passcode?');fg.type='button';fg.onclick=_lockReset;card.appendChild(fg);
+  }
   box.appendChild(card);
   setTimeout(()=>inp.focus(),60);
+}
+/* F5: recover from a forgotten passcode. This is a device privacy gate (not server auth), so the
+   safe, user-friendly reset clears the lock and keeps your data — you never get locked out of your
+   own companies/boards. */
+async function _lockReset(){
+  const ok=await askConfirm({title:'Reset passcode?',confirmLabel:'Reset & unlock',danger:true,
+    message:'This removes the app lock on this device so you can get back in. Your saved companies and boards are kept — only the passcode is cleared.'});
+  if(!ok)return;
+  const c=_lockCfg();delete c.hash;delete c.salt;delete c.bio;c.enabled=false;
+  try{localStorage.setItem(LOCK_KEY,JSON.stringify(c));}catch(e){}
+  _lockHide();toast('Passcode reset — lock removed');
 }
 function _lockShow(mode,onDone){
   _lockMode=mode||'enter';_lockDone=onDone||null;
@@ -2379,6 +2409,35 @@ function renderSettingsView(){
   f2.appendChild(cin);
   form.appendChild(f1);form.appendChild(f2);df.appendChild(form);panel.appendChild(df);
 
+  // data — back up / restore ALL app data (companies + boards + wiki) as one portable .zip
+  const dataCard=el('div','card');
+  dataCard.appendChild(el('h2',null,svg('save')+'Data — back up & restore'));
+  dataCard.appendChild(el('p','desc','Your companies, boards, tickets and wiki are stored on this machine. Back them up to a single .zip to move to another computer or keep a safe copy. Connection settings and secrets are never included.'));
+  const dRow=el('div','btnbar');
+  const bkp=el('button','btn primary',svg('download','ico sm')+'Back up all data (.zip)');
+  bkp.onclick=async()=>{   // via fetch (not an <a href>) so the offline shim can intercept it gracefully
+    try{ const r=await fetch('/api/backup');
+      if(!r.ok){ const j=await r.json().catch(()=>({})); toast(j.error||'Backup unavailable here','err'); return; }
+      const blob=await r.blob(); const u=URL.createObjectURL(blob); const a=document.createElement('a');
+      a.href=u; a.download='bi-blueprint-backup.zip'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+      toast('Backup downloaded');
+    }catch(e){ toast('Backup unavailable here','err'); }
+  };
+  const rst=el('button','btn',svg('save','ico sm')+'Restore from backup…');
+  const fin=el('input');fin.type='file';fin.accept='.zip,application/zip';fin.style.display='none';
+  rst.onclick=()=>fin.click();
+  fin.onchange=async()=>{
+    const f=fin.files&&fin.files[0]; if(!f)return; fin.value='';
+    if(!await askConfirm({title:'Restore from backup?',confirmLabel:'Restore',
+      message:'This adds/overwrites companies and boards from “'+f.name+'”. Items with the same name are replaced; anything else is kept. Continue?'}))return;
+    const fd=new FormData();fd.append('file',f);
+    try{ const r=await fetch('/api/restore',{method:'POST',body:fd}); const j=await r.json().catch(()=>({}));
+      if(r.ok){toast('Restored '+(j.companies||0)+' companies · '+(j.stores||0)+' boards');}
+      else{toast(j.error||'Restore failed','err');}
+    }catch(e){toast('Restore failed','err');}
+  };
+  dRow.appendChild(bkp);dRow.appendChild(rst);dataCard.appendChild(dRow);dataCard.appendChild(fin);panel.appendChild(dataCard);
+
   // security — app lock (passcode + optional biometric). See the _lock* module for how it works.
   const sec=el('div','card');
   sec.appendChild(el('h2',null,svg('shield')+'Security'));
@@ -2642,12 +2701,43 @@ function renderExampleView(){
   c.appendChild(panel);
 }
 
+/* an "overview of what will be saved" for the create/save popup (the user's re-confirm step) */
+function _companyOverview(){
+  const s=snapshot();
+  const ents=Object.values(s.sel||{}).filter(v=>v&&v.selected).length;
+  const cc=Object.values(s.custom_columns||{}).reduce((a,v)=>a+(v?v.length:0),0);
+  const rows=[
+    ['Warehouse',(s.warehouse||{}).type||'redshift'],
+    ['Sources',(s.servers||[]).length],
+    ['Entities selected',ents],
+    ['Custom columns',cc],
+    ['Power BI',s.pbi?('yes · '+(s.pbi_tier||'pro')):'no'],
+    ['Scheduler',s.scheduler||'none'],
+    ['Example reports',(s.reports||[]).length],
+  ];
+  return '<p class="desc" style="margin:0 0 4px">Saves the current blueprint as a company you can reopen and regenerate later. It will contain:</p>'
+    +'<div class="ov-grid">'+rows.map(([k,v])=>`<div class="ov-k">${esc(k)}</div><div class="ov-v">${esc(String(v))}</div>`).join('')+'</div>';
+}
 async function saveCompany(){
-  const name=prompt('Save as company — name:', state.companyName||'');
-  if(!name)return;
-  const r=await fetch('/api/companies',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,config:snapshot()})});
-  if(r.ok){state.companyName=name;renderTopActions();toast('Saved company “'+name+'”');}
-  else{toast('Could not save company','err');}
+  const cur=state.companyName||'';
+  const name=await askForm({title:cur?'Save company':'Create company',icon:'save',bodyHTML:_companyOverview(),
+    label:'Company name',value:cur,placeholder:'e.g. Acme Brokers',confirmLabel:cur?'Save':'Create company'});
+  if(name===null)return;                       // cancelled
+  const nm=name.trim(); if(!nm){toast('A company name is required','err');return;}
+  const newSlug=_cslug(nm), prevSlug=cur?_cslug(cur):null;
+  // collision guard: a DIFFERENT saved company already occupies this name/slug -> ask before clobbering
+  let list=[]; try{ list=await (await fetch('/api/companies')).json(); }catch(e){}
+  const clash=(list||[]).find(c=>c.slug===newSlug && c.name!==nm && newSlug!==prevSlug);
+  if(clash){
+    const ok=await askConfirm({title:'Name already in use',danger:true,confirmLabel:'Overwrite',
+      message:'A different company (“'+clash.name+'”) is already saved under this name. Saving will replace it. Continue?'});
+    if(!ok)return;
+  }
+  const r=await fetch('/api/companies',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name:nm,config:snapshot(),prev_slug:prevSlug})});
+  if(r.ok){ state.companyName=nm; _markSaved(); renderTopActions();
+    toast('Saved company “'+nm+'”'+(prevSlug&&prevSlug!==newSlug?' (renamed)':'')); }
+  else{ const j=await r.json().catch(()=>({})); toast(j.error||'Could not save company','err'); }
 }
 function renderTopActions(){
   let a=$('#topActions'); if(!a)return;
@@ -2952,7 +3042,7 @@ function customEntityCard(s,e,i){
   const nm=el('input');nm.className='mono-in';nm.style.flex='1';nm.value=e.entity;nm.oninput=ev=>{e.entity=ev.target.value;};
   const pre=el('span','muted');pre.style.fontFamily='var(--mono)';pre.style.fontSize='12px';pre.textContent='stg_'+s.key+'__';
   top.appendChild(pre);top.appendChild(nm);
-  const del=el('button','icobtn',svg('trash','ico sm'));del.onclick=()=>{s.entities.splice(i,1);render();};top.appendChild(del);
+  const del=el('button','icobtn',svg('trash','ico sm'));del.onclick=async()=>{if(await askConfirm({title:'Remove table',message:'Remove this table (stg_'+s.key+'__…) from the source? Its column mapping is lost.',confirmLabel:'Remove',danger:true})){s.entities.splice(i,1);render();}};top.appendChild(del);
   card.appendChild(top);
   const box=el('div','ent-adv');box.style.display='flex';
   const r1=el('div','adv-row');
@@ -3002,7 +3092,7 @@ function ccEditorCard(){
         const item=el('div','cc-item');
         item.innerHTML=`<div class="cc-body"><div class="cc-name">${esc(col.name)}</div><div class="cc-expr">${esc(col.expression)}</div>${col.description?`<div class="cc-desc">${esc(col.description)}</div>`:''}</div>`;
         const del=el('button','icobtn',svg('trash','ico sm'));del.title='Remove';
-        del.onclick=()=>{cc[m].splice(i,1);if(!cc[m].length)delete cc[m];toast('Removed '+col.name);render();};
+        del.onclick=async()=>{if(await askConfirm({title:'Remove custom column',message:'Remove the custom column “'+col.name+'”?',confirmLabel:'Remove',danger:true})){cc[m].splice(i,1);if(!cc[m].length)delete cc[m];toast('Removed '+col.name);render();}};
         item.appendChild(del);c.appendChild(item);
       });
     });
@@ -4078,6 +4168,31 @@ function askConfirm(opts){
     setTimeout(()=>{ov.classList.add('show');ok.focus();},10);
   });
 }
+/* reusable input popup (replaces window.prompt, which some webviews block): a title, an optional
+   rich "overview" body (caller-built, already escaped), one text field, Cancel/Confirm.
+   Resolves to the trimmed string, or null if cancelled. */
+function askForm(opts){
+  opts=opts||{};
+  return new Promise(resolve=>{
+    const ov=el('div','modal-ov'); const m=el('div','modal');
+    m.innerHTML=`<div class="modal-h">${svg(opts.icon||'save','ico')}<span>${esc(opts.title||'')}</span></div>`;
+    const b=el('div','modal-b'); if(opts.bodyHTML) b.innerHTML=opts.bodyHTML;
+    const fld=el('div','field'); fld.style.marginTop='10px';
+    if(opts.label) fld.appendChild(el('label',null,esc(opts.label)));
+    const input=el('input','mono-in'); input.type='text'; input.value=opts.value||''; input.placeholder=opts.placeholder||'';
+    fld.appendChild(input); b.appendChild(fld); m.appendChild(b);
+    const bar=el('div','modal-f'); const cancel=el('button','btn','Cancel'); const ok=el('button','btn primary',opts.confirmLabel||'Save');
+    const close=(v)=>{document.removeEventListener('keydown',onKey);ov.classList.remove('show');setTimeout(()=>ov.remove(),150);resolve(v);};
+    const submit=()=>{const v=(input.value||'').trim(); if(!v){input.focus();return;} close(v);};
+    const onKey=(e)=>{if(e.key==='Escape')close(null);else if(e.key==='Enter')submit();};
+    cancel.onclick=()=>close(null); ok.onclick=submit; ov.onclick=(e)=>{if(e.target===ov)close(null);};
+    document.addEventListener('keydown',onKey);
+    bar.appendChild(cancel);bar.appendChild(ok);m.appendChild(bar);ov.appendChild(m);document.body.appendChild(ov);
+    setTimeout(()=>{ov.classList.add('show'); input.focus(); input.select();},10);
+  });
+}
+/* client-side slug — MUST mirror app.py's _slug() so the collision/rename guard matches the server */
+function _cslug(s){ return (String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')) || 'company'; }
 
 /* ---------------- Airflow DAG builder ---------------- */
 let _dag=null;
@@ -4535,7 +4650,7 @@ function pbiRelEditor(host, tables, rels, redraw){
       +'<span class="rel-arrow">→</span>'
       +'<span class="rel-ref"><span class="rel-tbl">'+esc(tl)+'</span>['+esc(r.to_column)+']</span>';
     const del=el('button','btn sm danger del',svg('trash','ico sm'));del.title='Remove';
-    del.onclick=()=>{rels.splice(i,1);redraw();};row.appendChild(del);host.appendChild(row);
+    del.onclick=async()=>{if(await askConfirm({title:'Remove relationship',message:'Remove this table relationship?',confirmLabel:'Remove',danger:true})){rels.splice(i,1);redraw();}};row.appendChild(del);host.appendChild(row);
   });
   if(tables.length<2){host.appendChild(el('p','muted','Select at least two tables to add a relationship.'));return;}
   // add form
@@ -4780,15 +4895,25 @@ async function pbiImportBuild(){
 }
 
 /* ---------------- Kanban board ---------------- */
-let _kb={board:null,dragCardId:null,mode:'board'};
+let _kb={board:null,dragCardId:null,mode:'board',rev:0};
 function _kbUID(){return 'c'+Math.random().toString(36).slice(2,9);}
-async function kbSave(){try{await fetch('/api/kanban',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(_kb.board)});}catch(e){toast('Could not save board','err');}}
+async function kbSave(){
+  try{
+    const r=await fetch('/api/kanban',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({..._kb.board,_rev:_kb.rev})});
+    if(r.status===409){   // another tab/window saved since we loaded — take theirs rather than clobber it
+      const j=await r.json().catch(()=>({}));
+      if(j.current){ _kb.rev=j._rev||0; delete j.current._rev; _kb.board=j.current; drawKanban(); }
+      toast('Board was changed in another window — reloaded the latest.','err'); return;
+    }
+    const j=await r.json().catch(()=>({})); if(j&&j._rev)_kb.rev=j._rev;
+  }catch(e){toast('Could not save board','err');}
+}
 async function renderKanbanView(){
   $('#ptitle').textContent='Kanban board';
   $('#plead').style.display='';
   $('#plead').textContent='A simple task board stored locally with the app. Switch how you view it — board, list, or swimlanes by tag. Everything saves automatically.';
   const c=$('#content');c.innerHTML='';const panel=el('div','panel');
-  try{_kb.board=await (await fetch('/api/kanban')).json();}catch(e){_kb.board={columns:[]};}
+  try{const raw=await (await fetch('/api/kanban')).json(); _kb.rev=raw._rev||0; delete raw._rev; _kb.board=raw;}catch(e){_kb.board={columns:[]};_kb.rev=0;}
   if(!_kb.board||!Array.isArray(_kb.board.columns))_kb.board={columns:[]};
   const head=el('div','portal-head');
   const seg=el('div','seg');
@@ -5158,7 +5283,7 @@ async function fmEditDef(existing){
       lab.oninput=()=>{fld.label=lab.value;if(!existing||!fld.key)fld.key=(lab.value||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');};
       const ty=el('select');FM_FIELD_TYPES.forEach(([v,l])=>{const o=el('option',null,l);o.value=v;if(v===fld.type)o.selected=true;ty.appendChild(o);});ty.onchange=()=>{fld.type=ty.value;drawFields();};
       const req=el('button','btn sm'+(fld.required?' primary':''),'Req');req.title='Required';req.onclick=()=>{fld.required=!fld.required;drawFields();};
-      const rm=el('button','btn sm danger del',svg('trash','ico sm'));rm.onclick=()=>{def.fields.splice(i,1);drawFields();};
+      const rm=el('button','btn sm danger del',svg('trash','ico sm'));rm.onclick=async()=>{if(await askConfirm({title:'Remove field',message:'Remove the “'+(fld.label||'this')+'” field from the form?',confirmLabel:'Remove',danger:true})){def.fields.splice(i,1);drawFields();}};
       row.appendChild(lab);row.appendChild(ty);row.appendChild(req);row.appendChild(rm);
       fieldsBox.appendChild(row);
       if(fld.type==='select'){const of=el('div','field');of.style.marginTop='6px';const oi=el('input');oi.type='text';oi.placeholder='Options, comma-separated';oi.value=(fld.options||[]).join(', ');oi.oninput=()=>fld.options=oi.value.split(',').map(s=>s.trim()).filter(Boolean);of.appendChild(oi);fieldsBox.appendChild(of);}
