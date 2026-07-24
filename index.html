@@ -1007,6 +1007,30 @@
   .empty .ico{width:30px;height:30px;opacity:.55}
   .empty b{color:var(--text-soft);font-size:13.5px;font-weight:700}
   .empty span{font-size:12.5px;max-width:40ch;line-height:1.5}
+  /* ---------------- Tools (Text Compare / SQL Formatter / List Compare / CREATE TABLE) ---------------- */
+  .tool-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:820px){.tool-2col{grid-template-columns:1fr}}
+  .tool-fldlbl{font-size:11.5px;font-weight:600;color:var(--text-faint);margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .tool-ta{width:100%;box-sizing:border-box;min-height:190px;resize:vertical;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-sm);
+    padding:11px 13px;color:var(--text);font-family:var(--mono);font-size:12.5px;line-height:1.55;tab-size:2}
+  .tool-ta:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-bg)}
+  .tool-opts{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:14px 0}
+  .tool-opts label{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-soft);cursor:pointer}
+  .tool-out{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-sm);padding:13px 15px;font-family:var(--mono);font-size:12.5px;
+    line-height:1.6;white-space:pre;overflow:auto;max-height:520px;margin:0}
+  .tool-stat{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+  /* text-compare diff lines */
+  .diff-line{display:block;padding:0 8px;border-radius:3px;white-space:pre-wrap;word-break:break-word}
+  .diff-line.add{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+  .diff-line.del{background:color-mix(in srgb,var(--crit) 16%,transparent);color:var(--crit)}
+  .diff-line.same{color:var(--text-soft)}
+  .diff-line .mk{display:inline-block;width:14px;color:var(--text-faint);user-select:none}
+  /* list-compare 3-up */
+  .lc-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:820px){.lc-3{grid-template-columns:1fr}}
+  .lc-col h4{font-family:var(--display);font-size:13.5px;font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+  .lc-col .lc-list{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;font-family:var(--mono);font-size:12px;
+    line-height:1.6;white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto;margin:0}
 </style>
 <meta name="theme-color" content="#0e1116">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1362,7 +1386,9 @@ const I={
   eyeoff:'<path d="M9.9 4.2A9.5 9.5 0 0 1 12 4c7 0 11 8 11 8a18 18 0 0 1-2.4 3.4M6.6 6.6A18 18 0 0 0 1 12s4 8 11 8a9.5 9.5 0 0 0 4.2-.9M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/>',
   lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
   shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z"/><path d="m9 12 2 2 4-4"/>',
-  finger:'<path d="M12 4a8 8 0 0 0-8 8M20 12a8 8 0 0 0-8-8"/><path d="M7 12a5 5 0 0 1 10 0c0 3-.4 5.8-1.4 8.4"/><path d="M12 12v2c0 3-.7 5.6-1.7 7.6"/><path d="M9.6 20.6A16 16 0 0 0 10.5 12a1.5 1.5 0 0 1 3 0"/>'
+  finger:'<path d="M12 4a8 8 0 0 0-8 8M20 12a8 8 0 0 0-8-8"/><path d="M7 12a5 5 0 0 1 10 0c0 3-.4 5.8-1.4 8.4"/><path d="M12 12v2c0 3-.7 5.6-1.7 7.6"/><path d="M9.6 20.6A16 16 0 0 0 10.5 12a1.5 1.5 0 0 1 3 0"/>',
+  wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L4 17l3 3 5.5-5.5a4 4 0 0 0 5.2-5.2l-2.5 2.5-2.5-.7-.7-2.5z"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>'
 };
 const svg=(n,cls='ico')=>`<svg class="${cls}" viewBox="0 0 24 24">${I[n]||''}</svg>`;
 
@@ -1602,7 +1628,7 @@ function lockNow(){if(!lockHasPass()){toast('Set a passcode first');return;}_loc
    straight to one model's lineage via `#lineage/<model_name>` (which auto-traces it).
    TO EXTEND: add the new view's key to VIEWS, then handle its route arg (if any) the way
    the 'lineage' branch does below. Keep the router loop-safe via _hashLock. */
-const VIEWS=['home','generate','companies','lineage','example','docs','runbook','reports','pbi','dags','kanban','tickets','forms','wiki','monitor','repository','settings'];
+const VIEWS=['home','generate','companies','lineage','example','docs','runbook','reports','pbi','dags','kanban','tickets','forms','wiki','monitor','repository','textcompare','sqlformat','listcompare','ddlgen','settings'];
 let _lineageFocus=null;   // model the lineage view should auto-trace on open (from #lineage/<model>)
 let _reportFocus=null;    // report id the Reports view should open embedded (from #reports/<id>)
 let _companyFocus=null;   // company slug the Companies view should open as a profile (from #companies/<slug>)
@@ -1674,6 +1700,7 @@ const HUBS=[
   {id:'build',    label:'Build',     icon:'generate', views:[['generate','Generate','generate'],['pbi','PBI Builder','spark'],['dags','DAGs','flow'],['reports','Reports','chart']]},
   {id:'operate',  label:'Operate',   icon:'gauge',    views:[['companies','Companies','building'],['monitor','Monitor','gauge'],['repository','Repository','branch'],['kanban','Kanban','board'],['tickets','Tickets','ticket'],['forms','Forms','form']]},
   {id:'knowledge',label:'Knowledge', icon:'docs',     views:[['lineage','Lineage','lineage'],['docs','Documentation','docs'],['example','Example','present'],['runbook','Runbook','book'],['wiki','Wiki','notes']]},
+  {id:'tools',    label:'Tools',     icon:'wrench',    views:[['textcompare','Text Compare','diff'],['sqlformat','SQL Formatter','code'],['listcompare','List Compare','list'],['ddlgen','CREATE TABLE','table']]},
 ];
 const VIEWMETA={home:['Home','home'],settings:['Settings','settings']};
 HUBS.forEach(h=>h.views.forEach(v=>VIEWMETA[v[0]]=[v[1],v[2]]));
@@ -1802,6 +1829,10 @@ function setView(v,opts){
     else if(v==='forms'){$('#crumb').textContent='Forms';renderFormsView();renderTopActions();}
     else if(v==='settings'){$('#crumb').textContent='Settings';renderSettingsView();renderTopActions();}
     else if(v==='repository'){$('#crumb').textContent='Repository';renderRepositoryView();renderTopActions();}
+    else if(v==='textcompare'){$('#crumb').textContent='Text Compare';renderTextCompareView();renderTopActions();}
+    else if(v==='sqlformat'){$('#crumb').textContent='SQL Formatter';renderSqlFormatView();renderTopActions();}
+    else if(v==='listcompare'){$('#crumb').textContent='List Compare';renderListCompareView();renderTopActions();}
+    else if(v==='ddlgen'){$('#crumb').textContent='CREATE TABLE';renderDdlGenView();renderTopActions();}
     else{$('#crumb').textContent='Companies';renderCompaniesView(_companyFocus);renderTopActions();}
   });
   syncHash();
@@ -5000,6 +5031,178 @@ async function fmEditDef(existing){
   ov.onclick=(e)=>{if(e.target===ov)close();};
   bar.appendChild(cancel);bar.appendChild(ok);m.appendChild(bar);ov.appendChild(m);document.body.appendChild(ov);
   setTimeout(()=>{ov.classList.add('show');ti.focus();},10);
+}
+
+/* ================= Tools — standalone dev utilities, all client-side (no server) =================
+   Text Compare · SQL Formatter · List Compare · CREATE TABLE from sample.
+   Each is its own view under the "Tools" hub. TO ADD ONE: add it to the hub's views + a setView
+   branch + a render fn here. Helpers below (_toolHead / _copyBtn / _ta) are shared. */
+function _toolHead(title,lead){ $('#ptitle').textContent=title; const pl=$('#plead'); if(pl){pl.style.display='';pl.textContent=lead;} const c=$('#content'); c.innerHTML=''; return c; }
+function _copyBtn(getText,label){ const b=el('button','btn sm',svg('copy','ico sm')+(label||'Copy')); b.onclick=async()=>{try{await navigator.clipboard.writeText(getText()||'');toast('Copied to clipboard');}catch(e){toast('Copy failed','err');}}; return b; }
+function _ta(ph,val){ const t=el('textarea','tool-ta'); t.placeholder=ph||''; if(val)t.value=val; t.spellcheck=false; return t; }
+function _field(label,node,extraRight){ const w=el('div'); const l=el('div','tool-fldlbl','<span>'+esc(label)+'</span>'); if(extraRight)l.appendChild(extraRight); w.appendChild(l); w.appendChild(node); return w; }
+function _opt(label,checked,onChange){ const w=el('label'); const i=el('input'); i.type='checkbox'; i.checked=!!checked; i.onchange=onChange; w.appendChild(i); w.appendChild(document.createTextNode(' '+label)); w.__i=i; return w; }
+
+/* ---- Text Compare (LCS line diff) ---- */
+function _lineDiff(a,b){
+  const A=a.split(/\r?\n/),B=b.split(/\r?\n/),n=A.length,m=B.length,ops=[];
+  if(n*m>3000000){ const mx=Math.max(n,m); for(let k=0;k<mx;k++){ if(A[k]===B[k])ops.push(['=',A[k]??'']); else{ if(k<n)ops.push(['-',A[k]]); if(k<m)ops.push(['+',B[k]]); } } return ops; }
+  const dp=Array.from({length:n+1},()=>new Int32Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=A[i]===B[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  let i=0,j=0;
+  while(i<n&&j<m){ if(A[i]===B[j]){ops.push(['=',A[i]]);i++;j++;} else if(dp[i+1][j]>=dp[i][j+1]){ops.push(['-',A[i]]);i++;} else {ops.push(['+',B[j]]);j++;} }
+  while(i<n)ops.push(['-',A[i++]]); while(j<m)ops.push(['+',B[j++]]); return ops;
+}
+function renderTextCompareView(){
+  const c=_toolHead('Text Compare','Diff two blocks of text — removed lines in red, added lines in green.');
+  const panel=el('div','panel');c.appendChild(panel);
+  const card=el('div','card');panel.appendChild(card);
+  const grid=el('div','tool-2col');
+  const taA=_ta('Paste original…','apples\nbananas\ncherries\ndates'),taB=_ta('Paste changed…','apples\nblueberries\ncherries\ndates\nelderberries');
+  grid.appendChild(_field('Original (A)',taA)); grid.appendChild(_field('Changed (B)',taB)); card.appendChild(grid);
+  const opts=el('div','tool-opts');
+  const ci=_opt('Ignore case',false,run), ws=_opt('Ignore surrounding spaces',false,run);
+  const go=el('button','btn primary',svg('diff','ico sm')+'Compare'); go.onclick=run;
+  opts.appendChild(ci);opts.appendChild(ws);opts.appendChild(go); card.appendChild(opts);
+  const outCard=el('div','card');outCard.style.display='none';panel.appendChild(outCard);
+  const stat=el('div','tool-stat'),out=el('div','tool-out'); outCard.appendChild(stat);outCard.appendChild(out);
+  let t=null; [taA,taB].forEach(x=>x.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(run,300);}));
+  run();
+  function run(){
+    const norm=s=>{let x=s; if(ws.__i.checked)x=x.replace(/^[ \t]+|[ \t]+$/g,''); if(ci.__i.checked)x=x.toLowerCase(); return x;};
+    const aN=taA.value.split(/\r?\n/).map(norm).join('\n'), bN=taB.value.split(/\r?\n/).map(norm).join('\n');
+    if(!taA.value && !taB.value){outCard.style.display='none';return;}
+    const ops=_lineDiff(aN,bN); let add=0,del=0,same=0; out.innerHTML='';
+    ops.forEach(([tp,line])=>{ const cls=tp==='+'?'add':tp==='-'?'del':'same'; if(tp==='+')add++;else if(tp==='-')del++;else same++;
+      const mk=tp==='+'?'+':tp==='-'?'\u2212':'\u00a0'; out.appendChild(el('span','diff-line '+cls,'<span class="mk">'+mk+'</span>'+esc(line||''))); });
+    stat.innerHTML='<span class="chip">'+same+' unchanged</span> <span class="chip" style="color:var(--good)">+'+add+' added</span> <span class="chip" style="color:var(--crit)">\u2212'+del+' removed</span>'
+      +(add===0&&del===0?' <span class="chip" style="color:var(--good)">identical</span>':'');
+    outCard.style.display='';
+  }
+}
+
+/* ---- SQL Formatter (pragmatic pretty-printer) ---- */
+function _formatSql(sql){
+  if(!sql.trim()) return '';
+  const store=[]; let s=sql.replace(/\r\n/g,'\n').replace(/'(?:[^']|'')*'|--[^\n]*|\/\*[\s\S]*?\*\//g,m=>{store.push(m);return '\u0000'+(store.length-1)+'\u0000';});
+  s=s.replace(/\s+/g,' ').trim();
+  const kw=['SELECT','FROM','WHERE','GROUP BY','ORDER BY','PARTITION BY','HAVING','LIMIT','OFFSET','UNION ALL','UNION','LEFT JOIN','RIGHT JOIN','INNER JOIN','FULL OUTER JOIN','FULL JOIN','CROSS JOIN','JOIN','INSERT INTO','DELETE FROM','ON','AND','OR','NOT','IN','IS','NULL','AS','DISTINCT','ASC','DESC','LIKE','ILIKE','BETWEEN','OVER','WITH','VALUES','UPDATE','SET','CASE','WHEN','THEN','ELSE','END','CREATE','TABLE','VIEW','TRUE','FALSE'];
+  kw.sort((a,b)=>b.length-a.length).forEach(k=>{ s=s.replace(new RegExp('\\b'+k.replace(/ /g,'\\s+')+'\\b','gi'),k); });
+  ['SELECT','FROM','WHERE','GROUP BY','ORDER BY','HAVING','LIMIT','OFFSET','UNION ALL','UNION','LEFT JOIN','RIGHT JOIN','INNER JOIN','FULL OUTER JOIN','FULL JOIN','CROSS JOIN','JOIN','INSERT INTO','DELETE FROM','UPDATE','SET','VALUES','WITH'].forEach(k=>{ s=s.replace(new RegExp('\\s*\\b'+k.replace(/ /g,'\\s+')+'\\b','g'),'\n'+k); });
+  s=s.replace(/\s+\b(AND|OR)\b/g,'\n  $1').replace(/\s+\bON\b/g,'\n  ON');
+  s=_breakTopCommas(s);
+  s=s.replace(/\u0000(\d+)\u0000/g,(m,i)=>store[+i]);
+  return s.replace(/^\n+/,'').replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
+}
+function _breakTopCommas(s){ let out='',depth=0; for(const ch of s){ if(ch==='(')depth++; else if(ch===')')depth=Math.max(0,depth-1); if(ch===','&&depth===0){out+=',\n  ';continue;} out+=ch; } return out; }
+function renderSqlFormatView(){
+  const c=_toolHead('SQL Formatter','Paste SQL and format it — keywords upper-cased, clauses and columns laid out.');
+  const panel=el('div','panel');c.appendChild(panel);
+  const card=el('div','card');panel.appendChild(card);
+  const ta=_ta('Paste SQL…','select a.id, a.name, b.total from users a join orders b on b.user_id=a.id where a.active=true and b.total>100 order by b.total desc'); ta.style.minHeight='150px';
+  card.appendChild(_field('SQL',ta));
+  const opts=el('div','tool-opts');
+  const go=el('button','btn primary',svg('code','ico sm')+'Format'); const outCard=el('div','card');outCard.style.display='none';
+  opts.appendChild(go);card.appendChild(opts);
+  const outHead=el('div','tool-stat'),out=el('div','tool-out'); outCard.appendChild(outHead);outCard.appendChild(out); panel.appendChild(outCard);
+  outHead.appendChild(_copyBtn(()=>out.textContent,'Copy SQL'));
+  go.onclick=()=>{ out.textContent=_formatSql(ta.value); outCard.style.display= ta.value.trim()?'':'none'; };
+  ta.addEventListener('input',()=>{ if(out.textContent){ out.textContent=_formatSql(ta.value);} });
+  go.onclick();
+}
+
+/* ---- List Compare (set ops on two line-delimited lists) ---- */
+function renderListCompareView(){
+  const c=_toolHead('List Compare','Paste two lists (one item per line) to see what\u2019s unique to each and what they share.');
+  const panel=el('div','panel');c.appendChild(panel);
+  const card=el('div','card');panel.appendChild(card);
+  const grid=el('div','tool-2col');
+  const taA=_ta('One item per line…','apple\nbanana\ncherry\ndate'),taB=_ta('One item per line…','banana\ncherry\ndate\nelderberry');
+  grid.appendChild(_field('List A',taA)); grid.appendChild(_field('List B',taB)); card.appendChild(grid);
+  const opts=el('div','tool-opts');
+  const trim=_opt('Trim spaces',true,run), ci=_opt('Ignore case',false,run), dd=_opt('De-duplicate',true,run);
+  const go=el('button','btn primary',svg('list','ico sm')+'Compare'); go.onclick=run;
+  opts.appendChild(trim);opts.appendChild(ci);opts.appendChild(dd);opts.appendChild(go); card.appendChild(opts);
+  const outCard=el('div','card');outCard.style.display='none';panel.appendChild(outCard);
+  const three=el('div','lc-3'); outCard.appendChild(three);
+  [taA,taB].forEach(x=>x.addEventListener('input',run));
+  function run(){
+    const norm=s=>ci.__i.checked?s.toLowerCase():s;
+    const split=raw=>raw.split(/\r?\n/).map(s=>trim.__i.checked?s.trim():s).filter(s=>s.length);
+    const A=split(taA.value),B=split(taB.value);
+    if(!A.length && !B.length){outCard.style.display='none';return;}
+    const setA=new Set(A.map(norm)),setB=new Set(B.map(norm));
+    let onlyA=A.filter(x=>!setB.has(norm(x))), onlyB=B.filter(x=>!setA.has(norm(x))), both=A.filter(x=>setB.has(norm(x)));
+    if(dd.__i.checked){ const u=arr=>{const s=new Set();return arr.filter(x=>{const k=norm(x);if(s.has(k))return false;s.add(k);return true;});}; onlyA=u(onlyA);onlyB=u(onlyB);both=u(both); }
+    three.innerHTML='';
+    const col=(title,items,color)=>{ const w=el('div','lc-col');
+      const h=el('h4',null,'<span style="width:8px;height:8px;border-radius:2px;background:'+color+';display:inline-block"></span>'+esc(title)+' <span class="chip">'+items.length+'</span>');
+      h.appendChild(_copyBtn(()=>items.join('\n'))); w.appendChild(h);
+      const pre=el('pre','lc-list'); pre.textContent=items.length?items.join('\n'):'—'; w.appendChild(pre); three.appendChild(w); };
+    col('Only in A',onlyA,'var(--crit)'); col('In both',both,'var(--good)'); col('Only in B',onlyB,'var(--brand)');
+    outCard.style.display='';
+  }
+  run();
+}
+
+/* ---- CREATE TABLE from sample (infer column types from pasted data) ---- */
+const _DDL_TYPES={
+  redshift:{integer:'INTEGER',bigint:'BIGINT',numeric:'NUMERIC(18,4)',boolean:'BOOLEAN',date:'DATE',timestamp:'TIMESTAMP',varchar:n=>'VARCHAR('+n+')',text:'VARCHAR(256)'},
+  postgres:{integer:'INTEGER',bigint:'BIGINT',numeric:'NUMERIC(18,4)',boolean:'BOOLEAN',date:'DATE',timestamp:'TIMESTAMP',varchar:n=>'VARCHAR('+n+')',text:'TEXT'},
+  snowflake:{integer:'NUMBER(38,0)',bigint:'NUMBER(38,0)',numeric:'NUMBER(18,4)',boolean:'BOOLEAN',date:'DATE',timestamp:'TIMESTAMP_NTZ',varchar:n=>'VARCHAR('+n+')',text:'VARCHAR'},
+  bigquery:{integer:'INT64',bigint:'INT64',numeric:'NUMERIC',boolean:'BOOL',date:'DATE',timestamp:'TIMESTAMP',varchar:n=>'STRING',text:'STRING'},
+  mysql:{integer:'INT',bigint:'BIGINT',numeric:'DECIMAL(18,4)',boolean:'TINYINT(1)',date:'DATE',timestamp:'DATETIME',varchar:n=>'VARCHAR('+n+')',text:'TEXT'},
+  sqlserver:{integer:'INT',bigint:'BIGINT',numeric:'DECIMAL(18,4)',boolean:'BIT',date:'DATE',timestamp:'DATETIME2',varchar:n=>'NVARCHAR('+n+')',text:'NVARCHAR(256)'},
+};
+function _splitCsv(line,d){ const out=[];let cur='',q=false; for(let i=0;i<line.length;i++){const ch=line[i];
+  if(q){ if(ch==='"'){ if(line[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; }
+  else { if(ch==='"')q=true; else if(ch===d){out.push(cur);cur='';} else cur+=ch; } } out.push(cur); return out.map(x=>x.trim()); }
+function _capLen(n){ for(const s of [16,32,64,128,256,512,1024,2048,4096]) if(n<=s) return s; return 65535; }
+function _inferCol(vals){ const v=vals.filter(x=>x!==''&&x!=null); if(!v.length) return {type:'varchar',len:64};
+  const all=re=>v.every(x=>re.test(x));
+  if(v.every(x=>/^(true|false|t|f|yes|no)$/i.test(x))) return {type:'boolean'};
+  if(all(/^-?\d+$/)){ return {type:v.some(x=>Math.abs(+x)>2147483647)?'bigint':'integer'}; }
+  if(all(/^-?(\d+\.\d*|\.\d+|\d+)$/)&&v.some(x=>x.indexOf('.')>=0)) return {type:'numeric'};
+  if(all(/^-?\d+(\.\d+)?[eE][+-]?\d+$/)) return {type:'numeric'};
+  if(all(/^\d{4}-\d{2}-\d{2}$/)) return {type:'date'};
+  if(all(/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?/)) return {type:'timestamp'};
+  return {type:'varchar',len:_capLen(Math.max(1,...v.map(x=>x.length)))}; }
+function _ddlFromSample(text,o){
+  const lines=text.replace(/\r\n/g,'\n').split('\n').filter(l=>l.trim().length);
+  if(!lines.length) return '-- Paste some sample data (with a header row) above.';
+  let d=o.delim; if(d==='auto') d=(lines[0].indexOf('\t')>=0)?'\t':',';
+  const rows=lines.map(l=>_splitCsv(l,d));
+  let cols,data; if(o.header){ cols=rows[0]; data=rows.slice(1); } else { cols=rows[0].map((_,i)=>'col_'+(i+1)); data=rows; }
+  const T=_DDL_TYPES[o.dialect]||_DDL_TYPES.redshift;
+  const defs=cols.map((name,idx)=>{ const inf=_inferCol(data.map(r=>r[idx]??''));
+    const typ = inf.type==='varchar' ? T.varchar(inf.len) : (inf.type==='text'?T.text:T[inf.type]);
+    const clean=(name||('col_'+(idx+1))).trim(); const safe=/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(clean)?clean.toLowerCase():'"'+clean.replace(/"/g,'')+'"';
+    return '  '+safe+' '+typ; });
+  return 'CREATE TABLE '+(o.table||'my_table')+' (\n'+defs.join(',\n')+'\n);';
+}
+function renderDdlGenView(){
+  const c=_toolHead('CREATE TABLE from sample','Paste sample rows (CSV or tab-separated) and get a CREATE TABLE with inferred column types.');
+  const panel=el('div','panel');c.appendChild(panel);
+  const card=el('div','card');panel.appendChild(card);
+  const ta=_ta('Paste CSV / TSV with a header row…','id,name,amount,created_at,active\n1,Alice,120.50,2026-01-05,true\n2,Bob,9.00,2026-01-06,false'); ta.style.minHeight='150px';
+  card.appendChild(_field('Sample data',ta));
+  const form=el('div','tool-opts');
+  const tn=el('input','tool-tablename'); tn.type='text'; tn.value='my_table'; tn.placeholder='table name'; tn.style.cssText='background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 11px;color:var(--text);font-family:var(--mono);font-size:12.5px';
+  const dl=el('select'); dl.style.cssText=tn.style.cssText;
+  [['redshift','Redshift'],['snowflake','Snowflake'],['bigquery','BigQuery'],['postgres','Postgres'],['mysql','MySQL'],['sqlserver','SQL Server']].forEach(([v,l])=>{const o=el('option',null,l);o.value=v;dl.appendChild(o);});
+  const s=loadSettings(); if(s.defaultWarehouse) dl.value=s.defaultWarehouse;
+  const dm=el('select'); dm.style.cssText=tn.style.cssText;
+  [['auto','Delimiter: auto'],[',','Comma'],['\t','Tab']].forEach(([v,l])=>{const o=el('option',null,l);o.value=v;dm.appendChild(o);});
+  const hdr=_opt('First row is header',true,build);
+  const go=el('button','btn primary',svg('table','ico sm')+'Generate');
+  form.appendChild(el('span','tool-fldlbl','Table')); form.appendChild(tn); form.appendChild(dl); form.appendChild(dm); form.appendChild(hdr); form.appendChild(go);
+  card.appendChild(form);
+  const outCard=el('div','card');outCard.style.display='none';panel.appendChild(outCard);
+  const head=el('div','tool-stat'),out=el('div','tool-out'); outCard.appendChild(head);outCard.appendChild(out);
+  head.appendChild(_copyBtn(()=>out.textContent,'Copy DDL'));
+  function build(){ out.textContent=_ddlFromSample(ta.value,{table:tn.value.trim(),dialect:dl.value,delim:dm.value,header:hdr.__i.checked}); outCard.style.display= ta.value.trim()?'':'none'; }
+  go.onclick=build; [tn,dl,dm].forEach(x=>x.addEventListener('input',build)); dl.addEventListener('change',build); dm.addEventListener('change',build); ta.addEventListener('input',build);
+  build();
 }
 
 boot();
