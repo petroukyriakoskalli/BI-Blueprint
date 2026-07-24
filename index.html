@@ -103,7 +103,7 @@
   :root[data-theme="gold"][data-mode="dark"], :root[data-theme="gold"]:not([data-mode]){
     --canvas:#0d0b06; --side:rgba(24,19,9,.72); --surface:#14110a; --surface-2:#1c1810; --surface-3:#262015;
     --border:rgba(224,184,74,.17); --border-soft:rgba(255,255,255,.05);
-    --text:#f6efdd; --text-soft:#b8ab8c; --text-faint:#7c7256;
+    --text:#f6efdd; --text-soft:#c4b790; --text-faint:#9c8f6a;
     --brand:#e0b84a; --brand-ink:#ffdd8a; --brand-bg:rgba(224,184,74,.13); --brand-2:#f5c451;
     --signal:#e0b84a; --signal-2:#f5c451; --signal-ink:#ffe6a8; --signal-bg:rgba(224,184,74,.13);
     --good:#4be6a8; --good-bg:rgba(75,230,168,.12); --warn:#f5c451; --warn-bg:rgba(245,196,81,.13); --crit:#f87171; --crit-bg:rgba(248,113,113,.14);
@@ -228,7 +228,7 @@
   .ico{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .ico.sm{width:15px;height:15px}
   .ico.lg{width:22px;height:22px}
-  button{font-family:inherit;cursor:pointer}
+  button{font-family:inherit;cursor:pointer;color:inherit}   /* inherit the THEME text colour, not the system black */
   ::selection{background:color-mix(in srgb,var(--brand) 35%,transparent)}
 
   /* ---------------- sidebar ---------------- */
@@ -1013,7 +1013,7 @@
   .home-tile:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--brand) 30%,var(--border))}
   .ht-i{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--brand-bg);color:var(--brand-ink);margin-bottom:10px}
   .ht-t{font-weight:700;font-size:14px}
-  .ht-d{font-size:11.5px;color:var(--text-faint);margin-top:1px}
+  .ht-d{font-size:11.5px;color:var(--text-soft);margin-top:1px}
   .home-recent{display:flex;flex-direction:column;gap:9px}
   .home-co{display:flex;align-items:center;gap:11px;text-align:left;width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface-2);transition:.14s var(--ease)}
   .home-co:hover{border-color:color-mix(in srgb,var(--brand) 35%,var(--border));background:var(--surface)}
@@ -1083,7 +1083,7 @@
   .stat-tile:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--brand) 30%,var(--border))}
   .stat-tile .st-ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--brand-bg);color:var(--brand-ink);margin-bottom:9px}
   .stat-tile .st-v{font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
-  .stat-tile .st-l{font-size:11.5px;color:var(--text-faint);margin-top:4px}
+  .stat-tile .st-l{font-size:11.5px;color:var(--text-soft);margin-top:4px}
   .stat-tile .st-spark{position:absolute;left:0;right:0;bottom:0;height:34px;opacity:.85;pointer-events:none}
   @media(max-width:820px){.home-bento{grid-template-columns:repeat(2,1fr)}.bento-hero{grid-column:span 2}}
   @media(max-width:480px){.home-bento{grid-template-columns:1fr 1fr}}
@@ -1928,12 +1928,12 @@ async function renderHomeView(){
   const tile=(view,ic,title,desc)=>{const t=el('button','home-tile');
     t.innerHTML='<span class="ht-i">'+svg(ic)+'</span><span class="ht-t">'+esc(title)+'</span><span class="ht-d">'+esc(desc)+'</span>';
     t.onclick=()=>setView(view);return t;};
-  tiles.appendChild(tile('companies','building','Companies','saved blueprints'));
-  tiles.appendChild(tile('reports','chart','Reports','example dashboards'));
-  tiles.appendChild(tile('monitor','gauge','Monitor','warehouse & Power BI'));
-  tiles.appendChild(tile('textcompare','wrench','Tools','compare · format · DDL'));
-  tiles.appendChild(tile('pbi','spark','PBI Builder','build a .pbip'));
-  tiles.appendChild(tile('docs','docs','Docs & lineage','dictionary + model graph'));
+  tiles.appendChild(tile('companies','building','Companies','Saved blueprints'));
+  tiles.appendChild(tile('reports','chart','Reports','Example dashboards'));
+  tiles.appendChild(tile('monitor','gauge','Monitor','Warehouse & Power BI'));
+  tiles.appendChild(tile('textcompare','wrench','Tools','Compare · format · DDL'));
+  tiles.appendChild(tile('pbi','spark','PBI Builder','Build a .pbip'));
+  tiles.appendChild(tile('docs','docs','Docs & lineage','Dictionary + model graph'));
   panel.appendChild(tiles);
   const rc=el('div');rc.id='homeRecent';rc.style.marginTop='4px';panel.appendChild(rc);
   c.appendChild(panel);
@@ -2579,6 +2579,7 @@ function renderTopActions(){
   a.innerHTML='';
   if(state.view!=='generate')return;
   if(state.companyName){const tag=el('span','muted');tag.style.cssText='font-size:12px;margin-right:4px';tag.innerHTML=svg('building','ico sm')+' '+esc(state.companyName);a.appendChild(tag);}
+  a.appendChild(genModeToggle());   // Wizard / One-page toggle, next to Save company
   const save=el('button','btn sm',svg('save','ico sm')+'Save company');
   save.onclick=saveCompany;a.appendChild(save);
 }
@@ -2594,7 +2595,6 @@ function render(){
   renderSteps();
   const c=$('#content'); c.innerHTML='';
   const panel=el('div','panel');
-  panel.appendChild(genModeToggle());
   const body=el('div');[stepConnect,stepSources,stepEntities,stepTransform,stepReview][state.step](body);
   if(state.step===0 && !matchMedia('(max-width:600px)').matches) body.insertBefore(connectorMarquee(),body.firstChild);   // ticker on the landing (desktop only)
   panel.appendChild(body);
@@ -2610,7 +2610,6 @@ function renderScroll(){
   $('#plead').textContent='Every section on one page — jump around from the rail. Same choices and the same generated project as the wizard.';
   const c=$('#content'); c.innerHTML='';
   const panel=el('div','panel');
-  panel.appendChild(genModeToggle());
   const wrap=el('div','gen-scroll');
   const rail=el('div','gen-rail');
   const main=el('div');main.style.minWidth='0';main.style.display='flex';main.style.flexDirection='column';main.style.gap='22px';
@@ -2674,10 +2673,10 @@ function navbar(extra){
   return bar;
 }
 /* Wizard | One-page toggle shown at the top of the Generate view */
-function genModeToggle(){
+function genModeToggle(){   // bare seg — placed inline next to "Save company" in the top actions
   const seg=el('div','seg');
   [['wizard','Wizard','flow'],['scroll','One-page','notes']].forEach(([v,l,ic])=>{const b=el('button',_genMode===v?'on':'',svg(ic,'ico sm')+l);b.onclick=()=>{_genMode=v;render();};seg.appendChild(b);});
-  const w=el('div','gen-mode-bar');w.appendChild(seg);return w;
+  return seg;
 }
 
 /* ---------------- step 1 ---------------- */
