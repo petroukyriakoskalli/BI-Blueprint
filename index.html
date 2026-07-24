@@ -2718,6 +2718,14 @@ function _companyOverview(){
   return '<p class="desc" style="margin:0 0 4px">Saves the current blueprint as a company you can reopen and regenerate later. It will contain:</p>'
     +'<div class="ov-grid">'+rows.map(([k,v])=>`<div class="ov-k">${esc(k)}</div><div class="ov-v">${esc(String(v))}</div>`).join('')+'</div>';
 }
+/* Save the current blueprint as a company (create or rename), with a confirm-overview popup.
+   Scenarios:
+     • Brand-new build      -> companyName is null -> "Create company" + overview -> creates it.
+     • Edit + re-save        -> companyName set -> "Save" -> overwrites the same company.
+     • Rename                -> type a new name -> prev_slug is sent so the old file is removed
+                                (you get ONE renamed company, not a duplicate).
+     • Name clashes with a DIFFERENT saved company (same slug) -> a warning asks before overwrite.
+   TO EXTEND: to surface another config number in the popup, add a row to _companyOverview(). */
 async function saveCompany(){
   const cur=state.companyName||'';
   const name=await askForm({title:cur?'Save company':'Create company',icon:'save',bodyHTML:_companyOverview(),
@@ -4897,6 +4905,11 @@ async function pbiImportBuild(){
 /* ---------------- Kanban board ---------------- */
 let _kb={board:null,dragCardId:null,mode:'board',rev:0};
 function _kbUID(){return 'c'+Math.random().toString(36).slice(2,9);}
+/* Persist the whole board. We send the revision we loaded (_rev); the server rejects (409) if the
+   file changed since — so a stale tab can't wipe another's edits.
+   Scenario: board open in two windows; you add a card in window A (rev bumps), then move a card in
+   window B (still on the old rev) -> B's save 409s -> B silently reloads A's board + a toast, instead
+   of overwriting A's new card. */
 async function kbSave(){
   try{
     const r=await fetch('/api/kanban',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({..._kb.board,_rev:_kb.rev})});
