@@ -1088,6 +1088,40 @@
   @media(max-width:820px){.home-bento{grid-template-columns:repeat(2,1fr)}.bento-hero{grid-column:span 2}}
   @media(max-width:480px){.home-bento{grid-template-columns:1fr 1fr}}
   @media (prefers-reduced-motion:reduce){.ripple,.stagger>*{animation:none}.stagger>*{opacity:1;transform:none}}
+  /* ---- command palette (Ctrl/Cmd-K) ---- */
+  .cmdk{position:fixed;inset:0;z-index:2400;display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:rgba(0,0,0,.5);backdrop-filter:blur(4px)}
+  .cmdk.open{display:flex}
+  .cmdk-box{width:100%;max-width:560px;background:var(--surface);border:1px solid var(--border-hi,var(--border));border-radius:16px;box-shadow:var(--shadow);overflow:hidden;animation:fadeLift .18s var(--ease) both}
+  .cmdk-in{width:100%;box-sizing:border-box;border:0;background:none;padding:16px 18px;font-size:16px;color:var(--text);font-family:var(--sans);border-bottom:1px solid var(--border)}
+  .cmdk-in:focus{outline:none} .cmdk-in::placeholder{color:var(--text-faint)}
+  .cmdk-list{max-height:52vh;overflow:auto;padding:6px}
+  .cmdk-item{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:9px;cursor:pointer;color:var(--text)}
+  .cmdk-item .ci{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--surface-3);color:var(--text-soft);flex:none}
+  .cmdk-item .cl{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cmdk-item .ch{font-size:10.5px;color:var(--text-faint);font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em}
+  .cmdk-item.sel{background:var(--nav-on-bg);color:var(--nav-on-fg)}
+  .cmdk-item.sel .ci{background:color-mix(in srgb,var(--nav-on-fg) 20%,transparent);color:var(--nav-on-fg)}
+  .cmdk-item.sel .ch{color:var(--nav-on-fg);opacity:.85}
+  .cmdk-empty{padding:22px;text-align:center;color:var(--text-faint);font-size:13px}
+  /* ---- compact / density mode (opt-in, tightens spacing app-wide) ---- */
+  html[data-density="compact"] .content{padding:16px 22px 60px}
+  html[data-density="compact"] .card{padding:13px 15px}
+  html[data-density="compact"] .dcard{padding:13px 15px}
+  html[data-density="compact"] .dtbl td{padding:5px 10px}
+  html[data-density="compact"] .dtbl th{padding:6px 10px}
+  html[data-density="compact"] .home-tile{padding:11px}
+  html[data-density="compact"] .stat-tile{padding:12px 14px 6px}
+  html[data-density="compact"] .home-bento{gap:9px}
+  html[data-density="compact"] .home-tiles{gap:9px}
+  html[data-density="compact"] .navitem{padding:7px 12px}
+  html[data-density="compact"] .home-h1{font-size:26px;margin:8px 0 4px}
+  html[data-density="compact"] .stat-tile .st-v{font-size:25px}
+  html[data-density="compact"] .co-actions{margin-top:9px;padding-top:9px}
+  /* ---- accent studio: a custom accent overrides the theme's --brand family via inline :root vars ---- */
+  .accent-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .accent-sw{width:26px;height:26px;border-radius:8px;border:1px solid var(--border);cursor:pointer;padding:0;flex:none;transition:.14s}
+  .accent-sw:hover{transform:translateY(-1px)} .accent-sw.on{box-shadow:0 0 0 2px var(--brand);border-color:var(--text)}
+  .accent-pick{width:34px;height:30px;padding:0;border:1px solid var(--border);border-radius:8px;background:none;cursor:pointer}
 </style>
 <meta name="theme-color" content="#0e1116">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1355,6 +1389,7 @@
 <div id="splash"><div class="sp"><div class="mk">BIB</div><div class="spn">BI Blueprint<small>dbt workflow generator</small></div><div class="spbar"><i></i></div></div></div>
 <div id="toast"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span id="toastMsg"></span></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
+<div id="cmdk" class="cmdk" role="dialog" aria-modal="true" aria-label="Command palette"></div>
 <div id="lock" class="lock" role="dialog" aria-modal="true" aria-label="App locked" style="display:none"></div>
 <aside>
   <div class="logo">
@@ -1727,6 +1762,8 @@ async function boot(){
   applyTheme(THEME_IDS.includes(_qt)?_qt:(THEME_IDS.includes(st.theme)?st.theme:'rednoir'),false);
   const savedMode=(_qm==='light'||_qm==='dark')?_qm:(st.mode || ((st.theme==='gold'||st.theme==='light')?'light':'dark'));
   applyMode(savedMode,false);
+  if(st.density==='compact') applyDensity('compact',false);
+  if(st.accent) applyAccent(st.accent,false);
   if(st.collapsed) document.body.classList.add('nav-collapsed');
   // app lock: if a passcode is set (or this build asked to be locked), gate the UI behind it.
   // The rest of boot still runs behind the opaque overlay, so the app is ready the moment you unlock.
@@ -1740,6 +1777,9 @@ async function boot(){
     watermark:c.watermark?{...c.watermark}:null, year_partitioned:c.year_partitioned
   };});
   state.servers=[mkServer('mt5','mt5','mt5')];
+  // a shared blueprint link (#load/<base64>) loads that config straight into the wizard
+  const _hraw=(location.hash||'').replace(/^#\/?/,'');
+  if(_hraw.indexOf('load/')===0){ try{ hydrate(JSON.parse(_b64d(_hraw.slice(5)))); location.hash=''; setView('generate'); toast('Loaded shared blueprint'); maybeTour(); return; }catch(e){} }
   // honour a deep-link (e.g. bookmarked #lineage/fct_trades); plain "/" lands on Home
   const p=parseHash();
   if(p) setView(p.view,{focus:p.view==='lineage'?p.arg:null,report:p.view==='reports'?p.arg:null,company:p.view==='companies'?p.arg:null,docTab:p.view==='docs'?p.arg:null});
@@ -1802,6 +1842,7 @@ function applyTheme(t,save){
   if(!THEME_IDS.includes(t)) t='rednoir';
   _themingPulse(); document.documentElement.dataset.theme=t;
   renderTheme();
+  if(typeof _reapplyAccent==='function') _reapplyAccent();
   if(save!==false) saveSettings({theme:t});
   if(typeof syncReportTheme==='function') syncReportTheme();
   if(state.view==='settings') renderSettingsView();
@@ -1810,11 +1851,33 @@ function applyMode(m,save){
   m=(m==='light')?'light':'dark';
   _themingPulse(); document.documentElement.dataset.mode=m;
   renderTheme();
+  if(typeof _reapplyAccent==='function') _reapplyAccent();
   if(save!==false) saveSettings({mode:m});
   if(typeof syncReportTheme==='function') syncReportTheme();
   if(state.view==='settings') renderSettingsView();
 }
 function toggleMode(){ applyMode(curMode()==='light'?'dark':'light'); }
+/* density: comfortable (default) or compact — tightens spacing app-wide via [data-density] */
+function applyDensity(d,save){ d=(d==='compact')?'compact':'comfortable';
+  if(d==='compact') document.documentElement.dataset.density='compact'; else document.documentElement.removeAttribute('data-density');
+  if(save!==false) saveSettings({density:d}); if(state.view==='settings') renderSettingsView();
+}
+function curDensity(){ return document.documentElement.dataset.density==='compact'?'compact':'comfortable'; }
+/* accent studio: a custom accent colour overrides the theme's --brand family via inline root vars */
+function _lum(hex){ hex=(hex||'').replace('#',''); if(hex.length===3)hex=hex.split('').map(c=>c+c).join(''); const r=parseInt(hex.slice(0,2),16)/255,g=parseInt(hex.slice(2,4),16)/255,b=parseInt(hex.slice(4,6),16)/255; return .2126*r+.7152*g+.0722*b; }
+function applyAccent(hex,save){ const r=document.documentElement.style;
+  const KEYS=['--brand','--brand-2','--brand-ink','--brand-bg','--signal','--signal-2','--signal-ink','--signal-bg','--nav-on-fg','--on-signal','--accent-ink'];
+  if(!hex){ KEYS.forEach(k=>r.removeProperty(k)); if(save!==false) saveSettings({accent:null}); return; }
+  const ink = _lum(hex)>.55 ? '#141414' : '#ffffff';
+  const inkText = curMode()==='light' ? 'color-mix(in srgb,'+hex+' 72%,#000)' : 'color-mix(in srgb,'+hex+' 55%,#fff)';
+  r.setProperty('--brand',hex); r.setProperty('--brand-2',hex);
+  r.setProperty('--brand-ink',inkText); r.setProperty('--brand-bg','color-mix(in srgb,'+hex+' 14%,transparent)');
+  r.setProperty('--signal',hex); r.setProperty('--signal-2',hex);
+  r.setProperty('--signal-ink',inkText); r.setProperty('--signal-bg','color-mix(in srgb,'+hex+' 14%,transparent)');
+  r.setProperty('--nav-on-fg',ink); r.setProperty('--on-signal',ink); r.setProperty('--accent-ink',ink);
+  if(save!==false) saveSettings({accent:hex});
+}
+function _reapplyAccent(){ const a=loadSettings().accent; applyAccent(a||null,false); }
 function renderTheme(){
   const box=$('#themePick');
   if(box){ const cur=curTheme(); box.innerHTML='';
@@ -2286,7 +2349,19 @@ function renderSettingsView(){
     b.onclick=()=>applyMode(m);
     modeSeg.appendChild(b);
   });
-  ap.appendChild(modeSeg);panel.appendChild(ap);
+  ap.appendChild(modeSeg);
+  // density
+  const densSeg=el('div','seg');densSeg.style.marginTop='10px';
+  [['comfortable','Comfortable','sun'],['compact','Compact','notes']].forEach(([d,label,ic])=>{const b=el('button',curDensity()===d?'on':'',svg(ic,'ico sm')+label);b.onclick=()=>applyDensity(d);densSeg.appendChild(b);});
+  ap.appendChild(el('div','sect-label','Density'));ap.appendChild(densSeg);
+  // custom accent (accent studio)
+  ap.appendChild(el('div','sect-label','Custom accent'));
+  const acRow=el('div','accent-row');const cur=loadSettings().accent||'';
+  ['#ef233c','#ff7a00','#f5b301','#34d399','#22d3ee','#4f8cff','#7c5cff','#ff2d7e'].forEach(hx=>{const sw=el('button','accent-sw'+(cur.toLowerCase()===hx?' on':''));sw.style.background=hx;sw.title=hx;sw.onclick=()=>applyAccent(hx);acRow.appendChild(sw);});
+  const pick=el('input','accent-pick');pick.type='color';pick.value=cur||'#4f8cff';pick.title='Pick any colour';pick.oninput=()=>applyAccent(pick.value);acRow.appendChild(pick);
+  const reset=el('button','btn sm',svg('refresh','ico sm')+'Theme default');reset.onclick=()=>applyAccent(null);acRow.appendChild(reset);
+  ap.appendChild(acRow);
+  panel.appendChild(ap);
 
   // new-project defaults
   const df=el('div','card');
@@ -5356,6 +5431,88 @@ function runTour(i){ i=i||0; closeTour();
   tip.style.left=tx+'px'; tip.style.top=ty+'px';
 }
 function maybeTour(){ try{ if(localStorage.getItem('bib_tour_done'))return; }catch(e){return;} if(typeof lockIsOn==='function'&&lockIsOn())return; setTimeout(()=>runTour(0),1000); }
+
+/* ================= Export / import / share a blueprint ================= */
+function _b64e(s){return btoa(unescape(encodeURIComponent(s)));}
+function _b64d(s){return decodeURIComponent(escape(atob(s)));}
+function exportBlueprint(){ try{ const cfg=snapshot(); const name=(cfg.project_name||'blueprint');
+  const blob=new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'}); const u=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=u; a.download=name+'.json'; a.click(); URL.revokeObjectURL(u); toast('Exported '+name+'.json'); }
+  catch(e){ toast('Export failed','err'); } }
+function importBlueprint(){ const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
+  inp.onchange=()=>{ const f=inp.files&&inp.files[0]; if(!f)return; const rd=new FileReader();
+    rd.onload=()=>{ try{ hydrate(JSON.parse(rd.result)); setView('generate'); toast('Imported blueprint'); }catch(e){ toast('Not a valid blueprint JSON','err'); } };
+    rd.readAsText(f); }; inp.click(); }
+async function shareBlueprint(){ try{ const url=location.origin+location.pathname+'#load/'+_b64e(JSON.stringify(snapshot()));
+  await navigator.clipboard.writeText(url); toast('Share link copied to clipboard'); }catch(e){ toast('Could not copy link','err'); } }
+/* a clean, shareable one-page HTML summary of the current blueprint (stakeholder-friendly) */
+function exportSpecSheet(){ try{ const c=snapshot();
+  const rows=(k,v)=>'<tr><th>'+k+'</th><td>'+v+'</td></tr>';
+  const servers=(c.servers||[]).map(s=>esc(s.key||s.schema||s.platform||'')).join(', ')||'—';
+  const sel=Object.keys(c.sel||{}).filter(k=>c.sel[k]&&c.sel[k].selected);
+  const html='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(c.project_name||'dbt blueprint')+' — spec</title>'
+   +'<style>body{font:15px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;color:#1a1a1a;background:#fff}'
+   +'h1{font-size:27px;margin:0 0 2px;letter-spacing:-.02em}h3{margin:26px 0 8px}.sub{color:#777;margin:0 0 26px;font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}'
+   +'table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #ececf0;vertical-align:top}th{width:210px;color:#555;font-weight:600}'
+   +'.tag{display:inline-block;background:#f2f2f6;border:1px solid #e6e6ec;border-radius:6px;padding:2px 8px;margin:2px 3px 2px 0;font-size:12.5px;font-family:ui-monospace,monospace}</style>'
+   +'<h1>'+esc(c.project_name||'dbt_project')+'</h1><p class="sub">BI Blueprint · project specification</p><table>'
+   +rows('Warehouse',esc((c.warehouse&&c.warehouse.type)||'—'))
+   +rows('Sources / servers',servers)
+   +rows('Reporting currencies',esc((c.reporting_currencies||[]).join(', '))||'—')
+   +rows('Scheduling',esc(c.scheduler||'—'))
+   +rows('Power BI',c.pbi?('yes'+(c.pbi_tier?(' · '+esc(c.pbi_tier)):'')):'no')
+   +rows('Alerts',esc((c.alerts||[]).join(', '))||'—')
+   +rows('Starter models',c.include_starters?'included':'no')
+   +rows('Staged tables',sel.length)
+   +'</table>'
+   +(sel.length?('<h3>Staged tables ('+sel.length+')</h3><p>'+sel.map(k=>'<span class="tag">'+esc(k)+'</span>').join('')+'</p>'):'');
+  const blob=new Blob([html],{type:'text/html'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=(c.project_name||'blueprint')+'-spec.html';a.click();URL.revokeObjectURL(u);
+  toast('Spec sheet downloaded'); }catch(e){ toast('Could not build spec sheet','err'); } }
+
+/* ================= Command palette (Ctrl/Cmd-K) ================= */
+let _cmdAll=[],_cmdFiltered=[],_cmdSel=0;
+function _cmdItems(){
+  const items=[{label:'New dbt project',ic:'plus',hint:'Action',run:()=>{resetState();setView('generate');}},
+               {label:'Home',ic:'home',hint:'Go to',run:()=>setView('home')}];
+  Object.entries(VIEWMETA).forEach(([v,m])=>{ if(v==='home')return; items.push({label:m[0],ic:m[1],hint:'Go to',run:()=>setView(v)}); });
+  items.push({label:'Export blueprint (JSON)',ic:'download',hint:'Action',run:exportBlueprint});
+  items.push({label:'Import blueprint (JSON)',ic:'save',hint:'Action',run:importBlueprint});
+  items.push({label:'Copy share link',ic:'branch',hint:'Action',run:shareBlueprint});
+  items.push({label:'Export spec sheet (HTML)',ic:'present',hint:'Action',run:exportSpecSheet});
+  items.push({label:'Compact density',ic:'notes',hint:'View',run:()=>applyDensity(curDensity()==='compact'?'comfortable':'compact')});
+  (typeof THEMES_LIST!=='undefined'?THEMES_LIST:[]).forEach(([id,name])=>items.push({label:'Theme · '+name,ic:'sun',hint:'Theme',run:()=>applyTheme(id)}));
+  items.push({label:'Toggle dark / light',ic:'moon',hint:'Theme',run:()=>toggleMode()});
+  return items;
+}
+async function openCmdK(){
+  const box=$('#cmdk'); if(!box) return;
+  box.classList.add('open');
+  box.innerHTML='<div class="cmdk-box"><input class="cmdk-in" id="cmdkIn" placeholder="Search screens, companies, actions…" autocomplete="off" spellcheck="false"><div class="cmdk-list" id="cmdkList"></div></div>';
+  box.onclick=(e)=>{ if(e.target===box) closeCmdK(); };
+  _cmdAll=_cmdItems();
+  try{ const items=await (await fetch('/api/companies')).json(); (items||[]).forEach(it=>_cmdAll.push({label:it.name,ic:'building',hint:'Company',run:()=>openCompanyProfile(it.slug)})); }catch(e){}
+  const inp=$('#cmdkIn'); if(inp){ inp.oninput=()=>filterCmd(inp.value); inp.onkeydown=_cmdKey; }
+  filterCmd(''); setTimeout(()=>{const x=$('#cmdkIn'); if(x)x.focus();},30);
+}
+function closeCmdK(){ const b=$('#cmdk'); if(b){ b.classList.remove('open'); b.innerHTML=''; } }
+function filterCmd(q){ q=(q||'').toLowerCase().trim();
+  _cmdFiltered = q ? _cmdAll.filter(c=>c.label.toLowerCase().includes(q)||(c.hint||'').toLowerCase().includes(q)) : _cmdAll;
+  _cmdSel=0; _renderCmd();
+}
+function _renderCmd(){ const list=$('#cmdkList'); if(!list) return; list.innerHTML='';
+  if(!_cmdFiltered.length){ list.innerHTML='<div class="cmdk-empty">No matches</div>'; return; }
+  _cmdFiltered.forEach((c,i)=>{ const it=el('div','cmdk-item'+(i===_cmdSel?' sel':''),'<span class="ci">'+svg(c.ic||'chev','ico sm')+'</span><span class="cl">'+esc(c.label)+'</span><span class="ch">'+esc(c.hint||'')+'</span>');
+    it.onmousemove=()=>{ if(_cmdSel!==i){ _cmdSel=i; _renderCmd(); } }; it.onclick=()=>_runCmd(i); list.appendChild(it); });
+  const s=list.children[_cmdSel]; if(s&&s.scrollIntoView) s.scrollIntoView({block:'nearest'});
+}
+function _cmdKey(e){
+  if(e.key==='ArrowDown'){ e.preventDefault(); _cmdSel=Math.min(_cmdFiltered.length-1,_cmdSel+1); _renderCmd(); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); _cmdSel=Math.max(0,_cmdSel-1); _renderCmd(); }
+  else if(e.key==='Enter'){ e.preventDefault(); _runCmd(_cmdSel); }
+  else if(e.key==='Escape'){ e.preventDefault(); closeCmdK(); }
+}
+function _runCmd(i){ const c=_cmdFiltered[i]; if(c){ closeCmdK(); c.run(); } }
+document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K')){ e.preventDefault(); const b=$('#cmdk'); if(b&&b.classList.contains('open')) closeCmdK(); else openCmdK(); } });
 
 boot();
 </script>
