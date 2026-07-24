@@ -5516,7 +5516,10 @@ function _cmdKey(e){
   else if(e.key==='Escape'){ e.preventDefault(); closeCmdK(); }
 }
 function _runCmd(i){ const c=_cmdFiltered[i]; if(c){ closeCmdK(); c.run(); } }
-document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K')){ e.preventDefault(); const b=$('#cmdk'); if(b&&b.classList.contains('open')) closeCmdK(); else openCmdK(); } });
+// Ctrl/Cmd-K toggles the palette; Escape closes it regardless of focus (the input-only handler was fragile)
+document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K')){ e.preventDefault(); const b=$('#cmdk'); if(b&&b.classList.contains('open')) closeCmdK(); else openCmdK(); }
+  else if(e.key==='Escape'){ const b=$('#cmdk'); if(b&&b.classList.contains('open')){ e.preventDefault(); closeCmdK(); return; }
+    const ovs=document.querySelectorAll('.modal-ov'); if(ovs.length){ const ov=ovs[ovs.length-1]; e.preventDefault(); ov.classList.remove('show'); setTimeout(()=>ov.remove(),150); } } });
 
 boot();
 </script>
