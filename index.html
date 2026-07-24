@@ -207,10 +207,23 @@
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
     mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
   .btn:not(.primary):hover::before{opacity:1;animation:rimspin 2.4s linear infinite}
-  /* extend the accent glow: company-card chips + the active sub-tab */
+  /* extend the accent glow: company-card chips */
   .co-wh,.cochip{box-shadow:0 2px 12px -8px color-mix(in srgb,var(--brand) 55%,transparent)}
-  .subnav-item.on{box-shadow:0 4px 16px -9px var(--brand),var(--shadow-sm)}
-  @media (prefers-reduced-motion:reduce){.btn.primary::before,.btn:not(.primary)::before,.card::before,.dcard::before,.home-tile::before,.dtbl-wrap::before,.subnav::before{animation:none}}
+  /* SELECTED = glowing, CONTINUOUSLY (needs no hover, so it shows on touch/mobile too): the active
+     sidebar item + active sub-tab get a rotating rim (::after) and a pulsing accent glow — dark + light. */
+  .navitem.on,.subnav-item.on{isolation:isolate}
+  .subnav-item.on{position:relative;box-shadow:0 6px 18px -8px var(--brand),var(--shadow-sm)}
+  .navitem.on{box-shadow:0 8px 26px -8px var(--brand),0 0 0 1px color-mix(in srgb,var(--brand) 45%,transparent) inset;animation:navGlow 2.8s ease-in-out infinite}
+  .navitem.on::after,.subnav-item.on::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.6px;pointer-events:none;z-index:3;
+    background:conic-gradient(from var(--ra),transparent 0 8%,rgba(255,255,255,.92) 16%,var(--brand-2) 30%,transparent 46% 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+    animation:rimspin 2.6s linear infinite}
+  @keyframes navGlow{0%,100%{box-shadow:0 8px 24px -10px var(--brand),0 0 0 1px color-mix(in srgb,var(--brand) 40%,transparent) inset}
+    50%{box-shadow:0 11px 34px -7px var(--brand),0 0 0 1px color-mix(in srgb,var(--brand) 62%,transparent) inset}}
+  /* touch devices have no :hover — let a tap flash the card/button rim so mobile still shows the glow */
+  @media (hover:none){ .card:active::before,.dcard:active::before,.home-tile:active::before,.dtbl-wrap:active::before,.subnav:active::before,.btn:not(.primary):active::before{opacity:1;animation:rimspin 2.2s linear infinite} }
+  @media (prefers-reduced-motion:reduce){.btn.primary::before,.btn:not(.primary)::before,.card::before,.dcard::before,.home-tile::before,.dtbl-wrap::before,.subnav::before,.navitem.on,.navitem.on::after,.subnav-item.on::after{animation:none}}
   svg{display:block}
   .ico{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .ico.sm{width:15px;height:15px}
