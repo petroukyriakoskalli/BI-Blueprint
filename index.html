@@ -199,10 +199,18 @@
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
     mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
   .card:hover::before,.dcard:hover::before,.home-tile:hover::before,.dtbl-wrap:hover::before,.subnav:hover::before{opacity:1;animation:rimspin 2.6s linear infinite}
+  /* EVERY secondary button gets the same rim on hover ("Check" look); the solid-accent primary
+     keeps its continuous white rim. So every button is either solid ("Grant") or rimmed ("Check"). */
+  .btn:not(.primary){position:relative;isolation:isolate}
+  .btn:not(.primary)::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;pointer-events:none;opacity:0;transition:opacity .22s var(--ease);
+    background:conic-gradient(from var(--ra),transparent 0 6%,var(--brand) 16%,var(--brand-2) 27%,transparent 42% 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+  .btn:not(.primary):hover::before{opacity:1;animation:rimspin 2.4s linear infinite}
   /* extend the accent glow: company-card chips + the active sub-tab */
   .co-wh,.cochip{box-shadow:0 2px 12px -8px color-mix(in srgb,var(--brand) 55%,transparent)}
   .subnav-item.on{box-shadow:0 4px 16px -9px var(--brand),var(--shadow-sm)}
-  @media (prefers-reduced-motion:reduce){.btn.primary::before,.card::before,.dcard::before,.home-tile::before,.dtbl-wrap::before,.subnav::before{animation:none}}
+  @media (prefers-reduced-motion:reduce){.btn.primary::before,.btn:not(.primary)::before,.card::before,.dcard::before,.home-tile::before,.dtbl-wrap::before,.subnav::before{animation:none}}
   svg{display:block}
   .ico{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .ico.sm{width:15px;height:15px}
